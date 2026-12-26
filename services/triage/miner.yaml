@@ -1,0 +1,66 @@
+version: "1"
+kind: miner
+slug: pinpoint-vuln-triage
+protocol: generic
+name: Pinpoint Vulnerability Triage
+description: >-
+  Ranks one or more CVEs by urgency from three public records: CISA's Known Exploited Vulnerabilities catalogue, FIRST's EPSS probability and the CVSS v3 base score, NVD's own score first. Returns the order with a tier, the figures and a reason for each entry, says who gave each score, corrects claimed scores that differ from the record, and lists what could not be ranked and why. Uses NVD data but is not endorsed or certified by the NVD.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /triage
+    external_path: /triage
+    method: POST
+    content_type: application/json
+    description: >-
+      Ranks CVEs by known exploitation, EPSS and CVSS, and returns the CVSS v3 base score, tier and reason for each.
+      Takes one CVE identifier or a list of up to 100.
+    intents: [VULNERABILITY_TRIAGE_GENERAL]
+    params:
+      body:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "The CVE identifier, for example CVE-2024-3094. For several, all of them separated by commas."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question, word for word."
+input_schema:
+  type: object
+  required: [cve_id]
+  properties:
+    cve_id: { type: string }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    cvss_base_score: { type: number, description: "CVSS v3 base score of the only or first-ranked CVE" }
+    cve_id: { type: string, description: "The only or first-ranked CVE" }
+    priority: { type: integer, description: "Its tier: 1 act now, 2 urgent, 3 planned, 4 routine" }
+    ranking: { type: array, description: "All ranked CVEs in order, each with tier, cvss_base_score, cvss_by, severity, epss, known_exploited, asset and reason" }
+    unranked: { type: array, description: "What could not be ranked, each with item and reason" }
+intent_mapping:
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: /triage
+    input:
+      cve_id: { from: cve_id }
+    output:
+      cvss_base_score: { path: cvss_base_score }
+semantics:
+  signal_mapping:
+    label_field: priority
+    reason_field: answer
+  supported_intents:
+    - VULNERABILITY_TRIAGE_GENERAL

@@ -1,0 +1,79 @@
+# On-chain balance at a block
+
+Gives the native-coin balance and the transaction count of an address at a stated block on Ethereum, Polygon PoS or Arbitrum One, and whether the address is a contract.
+
+`POST https://miners.gudman.xyz/onchain` | Miner [7125](https://devnode.telegraphprotocol.com/api/miners/7125) | Intent `ONCHAIN_METRIC_VERIFY_GENERAL` | Telegraph testnet
+
+## Try it
+
+No key and no payment for a direct call. Questions sent to the service are saved privately on the server until 1 January 2027, then deleted.
+
+```sh
+curl -s https://miners.gudman.xyz/onchain -H 'content-type: application/json' -d '{"address":"0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe","block":15000000}'
+```
+
+Main fields of the reply:
+
+```json
+{
+  "status": "answered",
+  "chain": "ethereum",
+  "balance": "344270.355903185816963191",
+  "tx_count": 0,
+  "is_contract": true,
+  "as_of": "block 15000000 (2022-06-21T02:28:20.000Z)"
+}
+```
+
+When it cannot answer, it says why and leaves every result empty:
+
+```sh
+curl -s https://miners.gudman.xyz/onchain -H 'content-type: application/json' -d '{"address":"0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe","block":999999999}'
+```
+
+```json
+{
+  "status": "cannot_determine",
+  "balance": null,
+  "missing": [
+    "ethereum reaching block 999999999"
+  ]
+}
+```
+
+## How good is it
+
+| Evidence | Result |
+|---|---|
+| Unseen questions, first try, 26 December 2026 | **9 of 9 right (with hashprice and cve: 25 of 30, previous version 13 of 30)** |
+| Previous version, an earlier test the same day | 16 right, 1 partly right, 1 wrong of 18 other questions |
+| Telegraph's own validation | Inconclusive: Telegraph asked 0 questions. This is not a pass |
+| Telegraph score, read on 26 December | 0.9375 in epoch 283, rank 1. From 0.9141 to 0.9996 over 5 scored epochs. Scores change every epoch |
+| Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
+
+We wrote the questions and the expected answers ourselves, and judged the replies ourselves. Faults corrected after the new test were checked on the same questions, so only the first try is given here.
+
+Through Telegraph: [one paid request with its receipt](../../evidence/paid-2026-12-26.json), sent by us on 26 December with a staged example.
+
+### What this version changed
+
+- It answers yes or no when the question states a balance or a transaction count.
+- It says whether the address is a contract.
+
+## Limits
+
+- Native coin only, no tokens.
+- If only one node answers in time, the figure rests on that node; `confirmed_by` is then 1.
+- Reading free text costs money, so it stops at $1 of model cost per day, or at 2,000 questions per caller per day. A question that needs a model then gets HTTP 429.
+
+## How it works
+
+Code asks several public archive nodes. If two that answer disagree, the service says so and gives no figure. `confirmed_by` says how many agreed. No model is involved when the fields are sent.
+
+- Source: [src/onchain.mjs](../../src/onchain.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `ca1379870c5fe97893aa047ad23f505d3089e7ec59dd3bbc5b4208fc251fef76`.
+- Check hash, activation, a known answer and a refusal, from the top folder: `node check.mjs onchain`
+
+## Data sources
+
+- Public blockchain nodes. Listed in the source file. Free endpoints with no promised availability; their terms for this use are not confirmed.

@@ -1,0 +1,297 @@
+{
+  "about": "Three requests that we sent to our own services through the Telegraph MCP server, once each. The examples are staged, so this is not independent demand. This copy leaves out the paying address.",
+  "network": "Ethereum Sepolia testnet (test USDC)",
+  "requests": [
+    {
+      "tool": "telegraph_ask_miner",
+      "arguments": {
+        "miner": "pinpoint-sanctions-screen",
+        "endpoint": "/sanctions",
+        "method": "POST",
+        "payload": {
+          "name": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"
+        }
+      },
+      "logged_utc": "2026-12-26T17:59:50.780Z",
+      "result_logged_utc": "2026-12-26T17:59:55.789Z",
+      "result": {
+        "answer": {
+          "answer": "Match: \"0x098B716B8Aaf21512996dC57EB0615e2383E2f96\" is Lazarus Group on the OFAC SDN list (programme DPRK3, listed 2019-09-13, entry 27307).",
+          "as_of": "OFAC lists issued 2026-12-18; UN list generated 2026-12-26; EU list generated 2026-12-16; OFAC removals from 2005 through 2026-12-18",
+          "lists": [
+            "OFAC SDN",
+            "OFAC Consolidated",
+            "UN Security Council",
+            "EU Consolidated"
+          ],
+          "match_score": 1,
+          "matched": true,
+          "matches": [
+            {
+              "list": "OFAC SDN",
+              "listing_date": "2019-09-13",
+              "match_score": 1,
+              "matched_name": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+              "name": "Lazarus Group",
+              "programs": [
+                "DPRK3"
+              ],
+              "type": "entity",
+              "uid": "27307"
+            }
+          ],
+          "missing": [],
+          "name": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+          "removed": [],
+          "source": "OFAC Sanctions List Service (SDN and Consolidated, and removals from the SDN list since 2005), UN Security Council Consolidated List and EU consolidated list of financial sanctions (European Commission)",
+          "status": "answered",
+          "verdict": "match"
+        },
+        "miner": "Pinpoint Sanctions Screen (id 7120)",
+        "result_shape": "raw",
+        "cost_usd": 0.01,
+        "payments": [
+          {
+            "miner": "pinpoint-sanctions-screen",
+            "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+            "amount_uusdc": 10000,
+            "receipt_hash": "0xa40854301d41a948e4d175247de778e19379764519b461b76091af165e79612a",
+            "signal_hash": "0x732ed2288195d2a0a99d5417b1e70f8ca28b12947b86abf663a62e0ba8daaf27",
+            "raw_result": {
+              "answer": "Match: \"0x098B716B8Aaf21512996dC57EB0615e2383E2f96\" is Lazarus Group on the OFAC SDN list (programme DPRK3, listed 2019-09-13, entry 27307).",
+              "as_of": "OFAC lists issued 2026-12-18; UN list generated 2026-12-26; EU list generated 2026-12-16; OFAC removals from 2005 through 2026-12-18",
+              "lists": [
+                "OFAC SDN",
+                "OFAC Consolidated",
+                "UN Security Council",
+                "EU Consolidated"
+              ],
+              "match_score": 1,
+              "matched": true,
+              "matches": [
+                {
+                  "list": "OFAC SDN",
+                  "listing_date": "2019-09-13",
+                  "match_score": 1,
+                  "matched_name": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+                  "name": "Lazarus Group",
+                  "programs": [
+                    "DPRK3"
+                  ],
+                  "type": "entity",
+                  "uid": "27307"
+                }
+              ],
+              "missing": [],
+              "name": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+              "removed": [],
+              "source": "OFAC Sanctions List Service (SDN and Consolidated, and removals from the SDN list since 2005), UN Security Council Consolidated List and EU consolidated list of financial sanctions (European Commission)",
+              "status": "answered",
+              "verdict": "match"
+            }
+          }
+        ],
+        "signal_hash": "0x732ed2288195d2a0a99d5417b1e70f8ca28b12947b86abf663a62e0ba8daaf27",
+        "receipt": {
+          "receipt_hash": "0xa40854301d41a948e4d175247de778e19379764519b461b76091af165e79612a",
+          "rail": "escrow",
+          "payer": "removed in this copy",
+          "miner": "7120",
+          "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+          "amount_uusdc": "10000",
+          "epoch_id": 283,
+          "settlement": "epoch",
+          "chain": "telegraph",
+          "timestamp": 1798307994
+        }
+      }
+    },
+    {
+      "tool": "telegraph_ask_miner",
+      "arguments": {
+        "miner": "pinpoint-onchain-balance",
+        "endpoint": "/onchain",
+        "method": "POST",
+        "payload": {
+          "address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+          "block": 14600000
+        }
+      },
+      "logged_utc": "2026-12-26T17:59:51.844Z",
+      "result_logged_utc": "2026-12-26T17:59:58.962Z",
+      "result": {
+        "answer": {
+          "address": "0x098b716b8aaf21512996dc57eb0615e2383e2f96",
+          "answer": "144837.796774367205765583 ETH was the balance of 0x098b716b8aaf21512996dc57eb0615e2383e2f96 at ethereum block 14600000.",
+          "as_of": "block 14600000 (2022-04-17T01:54:24.000Z)",
+          "balance": "144837.796774367205765583",
+          "balance_gwei": 144837796774367.2,
+          "balance_wei": "144837796774367205765583",
+          "block": 14600000,
+          "chain": "ethereum",
+          "confirmed_by": 2,
+          "is_contract": false,
+          "metric": "balance",
+          "missing": [],
+          "source": "eth_getBalance via eth-mainnet.public.blastapi.io and nodes.sequence.app",
+          "status": "answered",
+          "tx_count": 30,
+          "unit": "ETH"
+        },
+        "miner": "Pinpoint Onchain Balance (id 7125)",
+        "result_shape": "raw",
+        "cost_usd": 0.01,
+        "payments": [
+          {
+            "miner": "pinpoint-onchain-balance",
+            "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+            "amount_uusdc": 10000,
+            "receipt_hash": "0x5bb5ac30073a85d1f5d6197ab719dc071725662735a7d05058d26f637bc776a6",
+            "signal_hash": "0x8360b13ef28d747d8fa5e6e042e194262daf5a99493afdef3f096683a97c3b6b",
+            "raw_result": {
+              "address": "0x098b716b8aaf21512996dc57eb0615e2383e2f96",
+              "answer": "144837.796774367205765583 ETH was the balance of 0x098b716b8aaf21512996dc57eb0615e2383e2f96 at ethereum block 14600000.",
+              "as_of": "block 14600000 (2022-04-17T01:54:24.000Z)",
+              "balance": "144837.796774367205765583",
+              "balance_gwei": 144837796774367.2,
+              "balance_wei": "144837796774367205765583",
+              "block": 14600000,
+              "chain": "ethereum",
+              "confirmed_by": 2,
+              "is_contract": false,
+              "metric": "balance",
+              "missing": [],
+              "source": "eth_getBalance via eth-mainnet.public.blastapi.io and nodes.sequence.app",
+              "status": "answered",
+              "tx_count": 30,
+              "unit": "ETH"
+            }
+          }
+        ],
+        "signal_hash": "0x8360b13ef28d747d8fa5e6e042e194262daf5a99493afdef3f096683a97c3b6b",
+        "receipt": {
+          "receipt_hash": "0x5bb5ac30073a85d1f5d6197ab719dc071725662735a7d05058d26f637bc776a6",
+          "rail": "escrow",
+          "payer": "removed in this copy",
+          "miner": "7125",
+          "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+          "amount_uusdc": "10000",
+          "epoch_id": 283,
+          "settlement": "epoch",
+          "chain": "telegraph",
+          "timestamp": 1798307997
+        }
+      }
+    },
+    {
+      "tool": "telegraph_ask_miner",
+      "arguments": {
+        "miner": "pinpoint-invoice-match",
+        "endpoint": "/invoice",
+        "method": "POST",
+        "payload": {
+          "query": "Three-way match before we pay. Purchase order PO-4180: 40 desk lamps at 18.50; 12 office chairs at 96.00; 5 whiteboards at 74.00. Goods receipt: 40 desk lamps, 10 office chairs, 5 whiteboards. Invoice INV-9067: 40 desk lamps at 18.50 = 740.00; 12 office chairs at 96.00 = 1152.00; 5 whiteboards at 79.00 = 395.00; total 2287.00. Does the invoice match the order and the receipt? List every line that is off."
+        }
+      },
+      "logged_utc": "2026-12-26T17:59:53.619Z",
+      "result_logged_utc": "2026-12-26T18:00:05.183Z",
+      "result": {
+        "answer": {
+          "answer": "Does not reconcile: office chairs quantity is 12 instead of 10; whiteboards unit price is 79 instead of 74. Net difference: 217.",
+          "as_of": "the documents supplied in the question",
+          "discrepancies": [
+            {
+              "actual": 12,
+              "amount": 192,
+              "expected": 10,
+              "item": "office chairs",
+              "type": "quantity"
+            },
+            {
+              "actual": 79,
+              "amount": 25,
+              "expected": 74,
+              "item": "whiteboards",
+              "type": "unit_price"
+            }
+          ],
+          "discrepancy": 217,
+          "documents": [
+            "invoice",
+            "purchase_order",
+            "receipt"
+          ],
+          "explanation": "Does not reconcile: office chairs quantity is 12 instead of 10; whiteboards unit price is 79 instead of 74. Net difference: 217.",
+          "mismatched_items": [
+            "office chairs",
+            "whiteboards"
+          ],
+          "missing": [],
+          "reconciled": false,
+          "source": "supplied documents",
+          "status": "answered"
+        },
+        "miner": "Pinpoint Invoice Match (id 7121)",
+        "result_shape": "raw",
+        "cost_usd": 0.01,
+        "payments": [
+          {
+            "miner": "pinpoint-invoice-match",
+            "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+            "amount_uusdc": 10000,
+            "receipt_hash": "0xf684974c6d6f1ea569c73a7039fdb3fb1a3cebb1825548a0369e3f8f6a5adb39",
+            "signal_hash": "0x6747e2ea1ca5748170fe32bb8050d320f0e9b2430c45fad04b23f0f7d6ba9f4e",
+            "raw_result": {
+              "answer": "Does not reconcile: office chairs quantity is 12 instead of 10; whiteboards unit price is 79 instead of 74. Net difference: 217.",
+              "as_of": "the documents supplied in the question",
+              "discrepancies": [
+                {
+                  "actual": 12,
+                  "amount": 192,
+                  "expected": 10,
+                  "item": "office chairs",
+                  "type": "quantity"
+                },
+                {
+                  "actual": 79,
+                  "amount": 25,
+                  "expected": 74,
+                  "item": "whiteboards",
+                  "type": "unit_price"
+                }
+              ],
+              "discrepancy": 217,
+              "documents": [
+                "invoice",
+                "purchase_order",
+                "receipt"
+              ],
+              "explanation": "Does not reconcile: office chairs quantity is 12 instead of 10; whiteboards unit price is 79 instead of 74. Net difference: 217.",
+              "mismatched_items": [
+                "office chairs",
+                "whiteboards"
+              ],
+              "missing": [],
+              "reconciled": false,
+              "source": "supplied documents",
+              "status": "answered"
+            }
+          }
+        ],
+        "signal_hash": "0x6747e2ea1ca5748170fe32bb8050d320f0e9b2430c45fad04b23f0f7d6ba9f4e",
+        "receipt": {
+          "receipt_hash": "0xf684974c6d6f1ea569c73a7039fdb3fb1a3cebb1825548a0369e3f8f6a5adb39",
+          "rail": "escrow",
+          "payer": "removed in this copy",
+          "miner": "7121",
+          "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+          "amount_uusdc": "10000",
+          "epoch_id": 283,
+          "settlement": "epoch",
+          "chain": "telegraph",
+          "timestamp": 1798308003
+        }
+      }
+    }
+  ]
+}

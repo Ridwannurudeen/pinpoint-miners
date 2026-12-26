@@ -1,0 +1,74 @@
+version: "1"
+kind: miner
+slug: pinpoint-sanctions-screen
+protocol: generic
+name: Pinpoint Sanctions Screen
+description: >-
+  Screens a person, organisation, vessel or crypto wallet against the OFAC SDN list, the OFAC Consolidated list, the UN Security Council Consolidated List and the EU consolidated list of financial sanctions, using the official files, checked for updates every day. Handles spelling and transliteration differences. Every answer gives the issue date of the lists, the entry number, the programme and the listing date where the list states one. A near match is returned for review with matched false. The UK list is not covered. EU data: European Commission.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /sanctions
+    external_path: /sanctions
+    method: POST
+    content_type: application/json
+    description: >-
+      Checks whether one person, organisation, vessel or wallet address is on the OFAC SDN, OFAC Consolidated, UN
+      Security Council or EU consolidated sanctions lists. Returns matched, the matching entries, the lists checked and match_score.
+    intents: [SANCTIONS_SCREENING_MATCH_GENERAL]
+    params:
+      body:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: >-
+              The one person, organisation or vessel to screen, spelled as in the request, without titles or other words;
+              or a wallet address, or a ship number written as "IMO 1234567".
+        optional:
+          - name: birth_date
+            type: string
+            intents: ["*"]
+            description: "Date of birth of the person if the request gives one: YYYY-MM-DD, or YYYY if only the year is known. Omit it otherwise."
+input_schema:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, minLength: 1, maxLength: 500 }
+    birth_date: { type: string, pattern: "^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$" }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    verdict: { type: string, enum: [match, possible_match, no_match] }
+    name: { type: string }
+    matched: { type: boolean }
+    matches: { type: array }
+    lists: { type: array }
+    match_score: { type: number }
+    as_of: { type: string }
+intent_mapping:
+  SANCTIONS_SCREENING_MATCH_GENERAL:
+    endpoint: /sanctions
+    input:
+      name: { from: name }
+    output:
+      name: { path: name }
+      matched: { path: matched }
+      matches: { path: matches }
+      lists: { path: lists }
+      match_score: { path: match_score }
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+  supported_intents:
+    - SANCTIONS_SCREENING_MATCH_GENERAL

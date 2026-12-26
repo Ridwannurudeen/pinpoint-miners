@@ -1,0 +1,79 @@
+version: "1"
+kind: miner
+slug: pinpoint-regression-check
+protocol: generic
+name: Pinpoint Regression Check
+description: >-
+  Finds regressions from the facts in the question. Two test runs are compared by code, test by test, so failures that were already there, new tests and skipped tests are never reported as regressions. A described code, configuration or dependency change, a single build result, or the evaluation of a statistical regression model (split, leakage, metrics, conclusion) is judged by a language model that must reach the same verdict twice, and the answer says so. It does not run test suites or read private repositories, and answers inconclusive when the facts are missing.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+limitations:
+  - code: MAX_PARAM_SIZE
+    message: query can be at most 50000 characters
+    param: query
+    property: length
+    value_num: 50000
+    operator: lte
+endpoints:
+  - path: /regression
+    external_path: /regression
+    method: POST
+    content_type: application/json
+    description: >-
+      Compares a baseline test run with a current one, judges whether a described change breaks behaviour that worked, or
+      checks the evaluation of a regression model. Send the whole request, with all test results, log lines, code and
+      figures in it, as query. Returns regression_found, verdict (pass, fail or inconclusive), failing_tests, summary,
+      still_failing, fixed_tests, new_failures and not_run.
+    intents: [REGRESSION_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request copied word for word, including the change, commit or build named and every
+              test result, log line, code snippet, metric and figure. Do not shorten or summarise anything.
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query:
+      type: string
+      minLength: 1
+      maxLength: 50000
+      description: The complete request with all its results, code and figures, word for word.
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    regression_found: { type: boolean }
+    verdict: { type: string, enum: [pass, fail, inconclusive] }
+    failing_tests: { type: array }
+    summary: { type: string }
+intent_mapping:
+  REGRESSION_VERIFY_GENERAL:
+    endpoint: /regression
+    input:
+      query:
+        from: change
+        how: "Copy the user's complete request word for word: the change or build named, and every test name, result, log line, code snippet, metric and figure. Do not shorten it."
+    output:
+      regression_found: { path: regression_found }
+      verdict: { path: verdict }
+      failing_tests: { path: failing_tests }
+      summary: { path: summary }
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: summary
+  supported_intents:
+    - REGRESSION_VERIFY_GENERAL

@@ -1,0 +1,67 @@
+version: "1"
+kind: miner
+slug: pinpoint-cve-score
+protocol: generic
+name: Pinpoint CVE Score
+description: >-
+  Looks up the CVSS base score of one CVE in the US National Vulnerability Database, with the CVE Program record as a second source. Returns the score, severity, CVSS version, vector, who scored it and the publication date. Uses the CVSS v3 score unless another version is asked for.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /cve
+    external_path: /cve
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns the CVSS base score, severity, vector and publication date of one CVE identifier. Uses CVSS v3 when
+      cvss_version is omitted.
+    intents: [CVE_LOOKUP_CVSS]
+    params:
+      body:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "The CVE identifier, for example CVE-2024-3094."
+        optional:
+          - name: cvss_version
+            type: string
+            intents: ["*"]
+            description: "Only if the request names an exact CVSS version: 2.0, 3.0, 3.1 or 4.0. Omit it for \"v3\" or when no version is named."
+input_schema:
+  type: object
+  required: [cve_id]
+  properties:
+    cve_id: { type: string, pattern: "^CVE-[0-9]{4}-[0-9]{4,}$" }
+    cvss_version: { type: string, enum: ["2.0", "3.0", "3.1", "4.0"] }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    cve_id: { type: string }
+    cvss_score: { type: number }
+    severity: { type: string }
+    cvss_version: { type: string }
+    vector: { type: string }
+    published: { type: string }
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: /cve
+    input:
+      cve_id: { from: cve_id }
+    output:
+      cvss_score: { path: cvss_score }
+semantics:
+  signal_mapping:
+    label_field: severity
+    reason_field: answer
+  supported_intents:
+    - CVE_LOOKUP_CVSS

@@ -1,0 +1,63 @@
+version: "1"
+kind: miner
+slug: pinpoint-hashprice
+protocol: generic
+name: Pinpoint Bitcoin Hashprice
+description: >-
+  Computes what one PH/s of Bitcoin mining power earned per day at one block height, from that block's own subsidy, fees and difficulty: (subsidy + fees) x 86400 x 10^15 / (difficulty x 2^32). Also returns the same figure with fees averaged over 144 blocks, the network hashrate and a US dollar value when a price for that date exists.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /hashprice
+    external_path: /hashprice
+    method: POST
+    content_type: application/json
+    description: >-
+      Bitcoin hashprice in satoshis per PH/s per day at a block height, from that block's subsidy, fees and difficulty.
+      Returns hashprice_sats_per_ph_day, block_height, hashrate_eh_s and hashprice_usd_per_ph_day.
+    intents: [MINING_HASHPRICE_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: block_height
+            type: integer
+            intents: ["*"]
+            description: "Bitcoin block height as a plain whole number without separators, 0 or higher."
+input_schema:
+  type: object
+  required: [block_height]
+  properties:
+    block_height: { type: integer, minimum: 0 }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    hashprice_sats_per_ph_day: { type: number }
+    hashprice_144_block_sats_per_ph_day: { type: number }
+    block_height: { type: integer }
+    hashrate_eh_s: { type: number }
+    hashprice_usd_per_ph_day: { type: number }
+intent_mapping:
+  MINING_HASHPRICE_VERIFY_GENERAL:
+    endpoint: /hashprice
+    input:
+      block_height: { from: block_height }
+    output:
+      hashprice_sats_per_ph_day: { path: hashprice_sats_per_ph_day }
+      block_height: { path: block_height }
+      hashrate_eh_s: { path: hashrate_eh_s }
+      hashprice_usd_per_ph_day: { path: hashprice_usd_per_ph_day }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - MINING_HASHPRICE_VERIFY_GENERAL

@@ -1,0 +1,396 @@
+{
+  "about": "Our own requests through the Telegraph MCP server. This copy leaves out the paying address, the account balance and contact addresses.",
+  "network": "Ethereum Sepolia testnet (test USDC)",
+  "mcp_package": "@telegraphprotocol/telegraph-protocol-mcp 2.4.4",
+  "requests": [
+    {
+      "id": "R1",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:02:39.219Z",
+      "finished_utc": "2026-12-25T12:02:58.965Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The weeks were shuffled at random into 2179 for training and 545 for testing, so test weeks from 1974.46 to 2026.82 lie between training weeks. Test results: linear regression: mean absolute error 0.7 ppm, R2 0.9991; random forest: mean absolute error 0.36 ppm, R2 0.9997. Conclusion: the random forest is the better method for forecasting future CO2. Is this evaluation valid?"
+        }
+      },
+      "answer": {
+        "answer": "Fail: the random split places test weeks between training weeks, so these results evaluate interpolation rather than forecasting future weeks. The reported MAE and R2 values therefore do not establish that the random forest is better for future CO2 forecasting; evaluate on a chronological holdout of later weeks, or use rolling-origin evaluation.",
+        "as_of": "the facts supplied in the question",
+        "failing_tests": [],
+        "fixed_tests": null,
+        "missing": [],
+        "new_failures": null,
+        "not_run": null,
+        "regression_found": null,
+        "source": "a language model's review of the facts in the question",
+        "status": "answered",
+        "still_failing": null,
+        "summary": "Fail: the random split places test weeks between training weeks, so these results evaluate interpolation rather than forecasting future weeks. The reported MAE and R2 values therefore do not establish that the random forest is better for future CO2 forecasting; evaluate on a chronological holdout of later weeks, or use rolling-origin evaluation.",
+        "verdict": "fail"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x83ed2105f1fc4df6660b0ea6d653f64f275d5218a2a64f4478986fc77eb24cda",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200181
+      }
+    },
+    {
+      "id": "R2",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:04.849Z",
+      "finished_utc": "2026-12-25T12:03:14.898Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The split is by time: the first 2179 weeks for training and the last 545 weeks, from 2016.48 to 2026.95, for testing. Test results: linear regression: mean absolute error 2.33 ppm, R2 0.9029; random forest: mean absolute error 11.07 ppm, R2 -1.7517. Conclusion: of these two methods, linear regression is the better one for forecasting later weeks on this record. Is this evaluation valid?"
+        }
+      },
+      "answer": {
+        "answer": "Pass: the chronological split holds out the last 545 weeks, and both models are described as fitted only on the training weeks. On that test period, linear regression has lower MAE (2.33 ppm vs. 11.07 ppm) and higher R2 (0.9029 vs. -1.7517), supporting the stated comparison of these two methods on this record. Keep the conclusion scoped to this held-out period; it does not establish performance on every future period.",
+        "as_of": "the facts supplied in the question",
+        "failing_tests": [],
+        "fixed_tests": null,
+        "missing": [],
+        "new_failures": null,
+        "not_run": null,
+        "regression_found": null,
+        "source": "a language model's review of the facts in the question",
+        "status": "answered",
+        "still_failing": null,
+        "summary": "Pass: the chronological split holds out the last 545 weeks, and both models are described as fitted only on the training weeks. On that test period, linear regression has lower MAE (2.33 ppm vs. 11.07 ppm) and higher R2 (0.9029 vs. -1.7517), supporting the stated comparison of these two methods on this record. Keep the conclusion scoped to this held-out period; it does not establish performance on every future period.",
+        "verdict": "pass"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x443b48a2077ebd6718c9e9ef8197b81a83914289bd5e66be925bf98af6216f57",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200198
+      }
+    },
+    {
+      "id": "R3",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:14.908Z",
+      "finished_utc": "2026-12-25T12:03:18.858Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Did the change to the missing-value code in our CO2 loader cause a regression?\n\nBaseline run (missing value -999.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED\n\nCurrent run (missing value changed to -99.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm FAILED\ntest_missing_weeks_are_dropped FAILED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year FAILED\ntest_features_have_six_columns PASSED"
+        }
+      },
+      "answer": {
+        "answer": "Regression: 3 tests that passed before now fail (test_no_value_below_300_ppm, test_missing_weeks_are_dropped, test_growth_since_2015_is_2_to_3_ppm_per_year).",
+        "as_of": "the results supplied in the question",
+        "compared": {
+          "baseline": 6,
+          "current": 6
+        },
+        "failing_tests": [
+          "test_no_value_below_300_ppm",
+          "test_missing_weeks_are_dropped",
+          "test_growth_since_2015_is_2_to_3_ppm_per_year"
+        ],
+        "fixed_tests": [],
+        "missing": [],
+        "new_failures": [],
+        "not_run": [],
+        "regression_found": true,
+        "source": "supplied test results",
+        "status": "answered",
+        "still_failing": [],
+        "summary": "Regression: 3 tests that passed before now fail (test_no_value_below_300_ppm, test_missing_weeks_are_dropped, test_growth_since_2015_is_2_to_3_ppm_per_year).",
+        "verdict": "fail"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xdfe77f17113a995901a2f6c16b750de9cfd64a559e23065a7e7e06914f0ca008",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200202
+      }
+    },
+    {
+      "id": "R4",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:18.866Z",
+      "finished_utc": "2026-12-25T12:03:21.916Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Did restoring the missing-value code in our CO2 loader leave any regression?\n\nBaseline run (before the change):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED\n\nCurrent run (after restoring -999.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED"
+        }
+      },
+      "answer": {
+        "answer": "No regression: nothing that passed before fails now.",
+        "as_of": "the results supplied in the question",
+        "compared": {
+          "baseline": 6,
+          "current": 6
+        },
+        "failing_tests": [],
+        "fixed_tests": [],
+        "missing": [],
+        "new_failures": [],
+        "not_run": [],
+        "regression_found": false,
+        "source": "supplied test results",
+        "status": "answered",
+        "still_failing": [],
+        "summary": "No regression: nothing that passed before fails now.",
+        "verdict": "pass"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xd292b9040e2d6115450c1bee29fd6dcac6b1c9acc69bbf5032455a99d73521df",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200205
+      }
+    },
+    {
+      "id": "C1",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:21.926Z",
+      "finished_utc": "2026-12-25T12:03:24.636Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2022-21797"
+        }
+      },
+      "answer": {
+        "answer": "9.8 (CRITICAL) under CVSS 3.1 for CVE-2022-21797, scored by NVD.",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2022-21797",
+        "cvss_score": 9.8,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [
+          {
+            "by": "(address removed)",
+            "score": 7.3,
+            "version": "3.1"
+          }
+        ],
+        "published": "2022-09-26",
+        "severity": "CRITICAL",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2022-21797",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x4e149f7562cc6cac80f9b50f4879729d6bbb20491952a90cf2eb04f29028afe2",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200207
+      }
+    },
+    {
+      "id": "C2",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:27.453Z",
+      "finished_utc": "2026-12-25T12:03:29.914Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2024-5206"
+        }
+      },
+      "answer": {
+        "answer": "4.7 (MEDIUM) under CVSS 3.1 for CVE-2024-5206, scored by NVD.",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2024-5206",
+        "cvss_score": 4.7,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [
+          {
+            "by": "(address removed)",
+            "score": 4.7,
+            "version": "3.0"
+          }
+        ],
+        "published": "2024-06-06",
+        "severity": "MEDIUM",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-5206",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x0dedcae9a3baf00f7527e4579e119b565f4bd72489df2f45d4319263bb8c9206",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200213
+      }
+    },
+    {
+      "id": "C3",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-25T12:03:29.941Z",
+      "finished_utc": "2026-12-25T12:03:31.866Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2023-4863"
+        }
+      },
+      "answer": {
+        "answer": "8.8 (HIGH) under CVSS 3.1 for CVE-2023-4863, scored by NVD.",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2023-4863",
+        "cvss_score": 8.8,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [
+          {
+            "by": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "score": 8.8,
+            "version": "3.1"
+          }
+        ],
+        "published": "2023-09-12",
+        "severity": "HIGH",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2023-4863",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xfc6bab5dd874d67f6a32adac476e117864248a892237f1918307b5f62463e3a2",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200215
+      }
+    },
+    {
+      "id": "T1",
+      "tool": "telegraph_ask",
+      "sent_utc": "2026-12-25T12:03:31.938Z",
+      "finished_utc": "2026-12-25T12:03:45.743Z",
+      "arguments": {
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "params": {
+          "change": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The weeks were shuffled at random into 2179 for training and 545 for testing, so test weeks from 1974.46 to 2026.82 lie between training weeks. Test results: linear regression: mean absolute error 0.7 ppm, R2 0.9991; random forest: mean absolute error 0.36 ppm, R2 0.9997. Conclusion: the random forest is the better method for forecasting future CO2. Is this evaluation valid?"
+        },
+        "max_budget_usd": 0.01
+      },
+      "answer": {
+        "regression_found": true,
+        "verdict": "fail",
+        "failing_tests": null,
+        "summary": "Regression. The test set contains weeks that overlap with the training period (1974.46 to 2026.82), violating the principle that test data must be temporally distinct from training data, which invalidates the evaluation."
+      },
+      "miner": "TxLens (id 6121)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x1dad6150beebc3d458c992742690ac8aebd9fe8d286fe31a4ab58cead4d37816",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "6121",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200228
+      }
+    },
+    {
+      "id": "T2",
+      "tool": "telegraph_ask",
+      "sent_utc": "2026-12-25T12:03:45.835Z",
+      "finished_utc": "2026-12-25T12:03:51.410Z",
+      "arguments": {
+        "intent": "CVE_LOOKUP_CVSS",
+        "question": "What is the CVSS v3 base score of CVE-2022-21797?",
+        "max_budget_usd": 0.01
+      },
+      "answer": {
+        "cvss_score": 9.8
+      },
+      "miner": "CVSS base score of a CVE from NVD (id 6331)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xe311844c9a72c002209a85b23143094bc02688a20187c4e355852f29878b87d8",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "6331",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 273,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798200234
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+version: "1"
+kind: miner
+slug: pinpoint-invoice-match
+protocol: generic
+name: Pinpoint Invoice Match
+description: >-
+  Reconciles an invoice with a purchase order, a goods receipt or a ledger supplied in the question. A model only copies the figures out of the text; code compares every quantity, unit price, line total, subtotal, tax and total and names each line that does not tie out. If a document is missing it says so instead of guessing. It has no access to private ERP systems.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+limitations:
+  - code: MAX_PARAM_SIZE
+    message: query can be at most 20000 characters
+    param: query
+    property: length
+    value_num: 20000
+    operator: lte
+endpoints:
+  - path: /invoice
+    external_path: /invoice
+    method: POST
+    content_type: application/json
+    description: >-
+      Three-way match of an invoice against a purchase order, goods receipt or ledger whose contents are in the request.
+      Send the whole request, with every document and figure in it, as query. Returns reconciled (true or false),
+      discrepancy, explanation, mismatched_items and a list of discrepancies with the expected and actual figures.
+    intents: [INVOICE_LEDGER_RECONCILE_GENERAL]
+    params:
+      body:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request copied word for word, including every invoice, purchase order, receipt and
+              ledger line with its quantities, prices, tax and totals. Do not shorten, summarise or recalculate anything.
+        optional:
+          - name: invoice
+            type: string
+            intents: ["*"]
+            description: "The invoice text alone, word for word, with all its figures."
+          - name: ledger
+            type: string
+            intents: ["*"]
+            description: "The ledger, purchase order and goods receipt text, word for word, with all its figures."
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query:
+      type: string
+      minLength: 1
+      maxLength: 20000
+      description: The complete request with the contents of all documents, word for word.
+    invoice: { type: string, description: "The invoice text alone, word for word." }
+    ledger: { type: string, description: "The ledger, purchase order and goods receipt text, word for word." }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    reconciled: { type: boolean }
+    discrepancy: { type: number, description: "0 if everything ties out; the amount if exactly one amount is wrong; otherwise null" }
+    explanation: { type: string }
+    mismatched_items: { type: array }
+    discrepancies: { type: array }
+intent_mapping:
+  INVOICE_LEDGER_RECONCILE_GENERAL:
+    endpoint: /invoice
+    input:
+      query:
+        from: [invoice, ledger]
+        how: "Copy the user's complete request word for word: the question and every invoice, order, receipt and ledger line with all figures. Do not shorten it and do not calculate."
+      invoice: { from: invoice, how: "Copy the invoice part word for word, with every figure." }
+      ledger: { from: ledger, how: "Copy the ledger, purchase order and receipt part word for word, with every figure." }
+    output:
+      reconciled: { path: reconciled }
+      discrepancy: { path: discrepancy }
+      explanation: { path: explanation }
+semantics:
+  signal_mapping:
+    label_field: reconciled
+    reason_field: explanation
+  supported_intents:
+    - INVOICE_LEDGER_RECONCILE_GENERAL

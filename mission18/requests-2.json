@@ -1,0 +1,106 @@
+[
+  {
+    "id": "S1",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and NOAA's trend value for the same month that is being forecast. NOAA computes that trend from the monthly measurements, including the month itself. Test result: mean absolute error 2.5 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: the model forecasts methane 12 months ahead better than the simple rule. Is this evaluation valid?"
+      }
+    }
+  },
+  {
+    "id": "S2",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and the measured monthly means 12 and 24 months before the month being forecast. Test result: mean absolute error 7.8 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: on these test months the model is worse than the simple rule, so we will not publish it as an improvement. Is this evaluation valid?"
+      }
+    }
+  },
+  {
+    "id": "S3",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Did changing the column our methane loader reads cause a regression?\n\nBaseline run (column average):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED\n\nCurrent run (column changed to trend):\ntest_july_1985_matches_noaa_file FAILED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb FAILED\ntest_july_is_below_the_trend FAILED\ntest_uncertainty_is_known_for_every_month FAILED"
+      }
+    }
+  },
+  {
+    "id": "S4",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Did restoring the column our methane loader reads leave any regression?\n\nBaseline run (before the change):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED\n\nCurrent run (after restoring average):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED"
+      }
+    }
+  },
+  {
+    "id": "D1",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2024-35195"
+      }
+    }
+  },
+  {
+    "id": "D2",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2024-34064"
+      }
+    }
+  },
+  {
+    "id": "D3",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2024-52804"
+      }
+    }
+  },
+  {
+    "id": "U1",
+    "tool": "telegraph_ask",
+    "arguments": {
+      "intent": "REGRESSION_VERIFY_GENERAL",
+      "params": {
+        "change": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and NOAA's trend value for the same month that is being forecast. NOAA computes that trend from the monthly measurements, including the month itself. Test result: mean absolute error 2.5 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: the model forecasts methane 12 months ahead better than the simple rule. Is this evaluation valid?"
+      },
+      "max_budget_usd": 0.01
+    }
+  },
+  {
+    "id": "U2",
+    "tool": "telegraph_ask",
+    "arguments": {
+      "intent": "CVE_LOOKUP_CVSS",
+      "question": "What is the CVSS v3 base score of CVE-2024-52804?",
+      "max_budget_usd": 0.01
+    }
+  }
+]

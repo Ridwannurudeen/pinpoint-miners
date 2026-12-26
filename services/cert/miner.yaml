@@ -1,0 +1,87 @@
+version: "1"
+kind: miner
+slug: pinpoint-cert-check
+protocol: generic
+name: Pinpoint Certificate Check
+description: >-
+  Connects to a host, reads the TLS/SSL certificate it presents now and says whether it is valid and trusted. Tells apart expired, wrong name, self-signed, untrusted chain, missing intermediate certificate and revoked. Checks the chain against the Mozilla root list and revocation with the issuer, and says so if revocation could not be checked.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /cert
+    external_path: /cert
+    method: POST
+    content_type: application/json
+    description: >-
+      Checks the TLS/SSL certificate a host presents now. Returns certificate_valid, the issuer, the dates, the days
+      left, whether the name matches and the chain is trusted, the revocation state and the reason if it is not valid.
+    intents: [SSL_VERIFICATION_CERT]
+    params:
+      body:
+        required:
+          - name: host
+            type: string
+            intents: ["*"]
+            description: "Public host name whose certificate is to be checked, for example example.com. A URL or host:port is accepted too. Not an IP address."
+        optional:
+          - name: port
+            type: integer
+            intents: ["*"]
+            description: "Port to connect to, 1 to 65535. Defaults to 443."
+input_schema:
+  type: object
+  required: [host]
+  properties:
+    host: { type: string }
+    port: { type: integer, minimum: 1, maximum: 65535 }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    certificate_valid: { type: boolean, description: "True if the certificate is in date, issued for this host, trusted through the chain the server sent and not known to be revoked" }
+    host: { type: string }
+    port: { type: integer }
+    subject: { type: string }
+    issuer: { type: string }
+    valid_from: { type: string, description: "ISO 8601, UTC" }
+    valid_to: { type: string, description: "ISO 8601, UTC" }
+    days_left: { type: integer, description: "Whole days until it expires, negative if it has" }
+    hostname_matches: { type: boolean }
+    chain_trusted: { type: boolean }
+    revocation: { type: string, description: "good, revoked or not_checked" }
+    reason: { type: string, description: "ok, expired, not_yet_valid, name_mismatch, self_signed, untrusted_chain, incomplete_chain or revoked" }
+    protocol: { type: string }
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /cert
+    input:
+      host: { from: host }
+      port: { from: port }
+    output:
+      certificate_valid: { path: certificate_valid }
+      host: { path: host }
+      port: { path: port }
+      subject: { path: subject }
+      issuer: { path: issuer }
+      valid_from: { path: valid_from }
+      valid_to: { path: valid_to }
+      days_left: { path: days_left }
+      hostname_matches: { path: hostname_matches }
+      chain_trusted: { path: chain_trusted }
+      revocation: { path: revocation }
+      reason: { path: reason }
+      protocol: { path: protocol }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - SSL_VERIFICATION_CERT

@@ -1,0 +1,60 @@
+version: "1"
+kind: miner
+slug: pinpoint-fx-sek
+protocol: generic
+name: Pinpoint US Dollar to Swedish Krona
+description: >-
+  Gives the mid-market rate between the US dollar and the Swedish Krona: how many Swedish kronor one US dollar buys, and the inverse. Uses a market feed, checked against daily rates, and says when the figure is from and whether it is live, the latest before a market break, or a daily reference rate. Shares one exchange-rate engine with the other Pinpoint currency miners.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /fx
+    external_path: /fx
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns rate, the number of Swedish kronor one US dollar buys, with inverse_rate, rate_type and rate_date. Send currency SEK.
+    intents: [FX_NOW_SEK]
+    params:
+      body:
+        required:
+          - name: currency
+            type: string
+            intents: ["*"]
+            description: "The currency quoted per US dollar, as a three-letter code: SEK."
+input_schema:
+  type: object
+  required: [currency]
+  properties:
+    currency: { type: string, pattern: "^[A-Z]{3}$" }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    rate: { type: number, description: "How many units of currency one US dollar buys" }
+    currency: { type: string }
+    base: { type: string }
+    inverse_rate: { type: number, description: "How many US dollars one unit of currency buys" }
+    rate_type: { type: string }
+    rate_date: { type: string }
+intent_mapping:
+  FX_NOW_SEK:
+    endpoint: /fx
+    input:
+      currency: { from: currency }
+    output:
+      rate: { path: rate }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - FX_NOW_SEK

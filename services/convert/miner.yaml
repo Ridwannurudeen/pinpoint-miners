@@ -1,0 +1,74 @@
+version: "1"
+kind: miner
+slug: pinpoint-currency-convert
+protocol: generic
+name: Pinpoint Currency Convert
+description: >-
+  Converts an amount between two national currencies at the mid-market rate, without fees. Uses a market feed for the major currencies and daily rates for the others, compares sources, and says when the rate is from and whether it is live or a daily reference rate. Refuses withdrawn currencies and cryptocurrencies. Shares one exchange-rate engine with the Pinpoint euro, krona and Canadian dollar miners.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /convert
+    external_path: /convert
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns converted_amount, the value of amount in to_currency, with the rate, its type and its date. Converts 1 if amount is omitted.
+    intents: [CURRENCY_EXCHANGE_CONVERT]
+    params:
+      body:
+        required:
+          - name: from_currency
+            type: string
+            intents: ["*"]
+            description: "The currency to convert from, as a three-letter code, for example USD."
+          - name: to_currency
+            type: string
+            intents: ["*"]
+            description: "The currency to convert into, as a three-letter code, for example EUR."
+        optional:
+          - name: amount
+            type: number
+            intents: ["*"]
+            description: "The amount in from_currency as a plain number, zero or more. Omit it only if the request names none; 1 is then used."
+input_schema:
+  type: object
+  required: [from_currency, to_currency]
+  properties:
+    from_currency: { type: string, pattern: "^[A-Z]{3}$" }
+    to_currency: { type: string, pattern: "^[A-Z]{3}$" }
+    amount: { type: number, minimum: 0 }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    converted_amount: { type: number }
+    amount: { type: number }
+    from_currency: { type: string }
+    to_currency: { type: string }
+    rate: { type: number, description: "How many units of to_currency one unit of from_currency buys" }
+    rate_date: { type: string }
+    rate_type: { type: string }
+intent_mapping:
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /convert
+    input:
+      from_currency: { from: from_currency }
+      to_currency: { from: to_currency }
+      amount: { from: amount }
+    output:
+      converted_amount: { path: converted_amount }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - CURRENCY_EXCHANGE_CONVERT

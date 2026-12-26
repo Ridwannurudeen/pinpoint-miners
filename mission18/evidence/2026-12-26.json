@@ -1,0 +1,388 @@
+{
+  "about": "Our own requests through the Telegraph MCP server. This copy leaves out the paying address, the account balance and contact addresses.",
+  "network": "Ethereum Sepolia testnet (test USDC)",
+  "mcp_package": "@telegraphprotocol/telegraph-protocol-mcp 2.4.4",
+  "requests": [
+    {
+      "id": "S1",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:10:15.048Z",
+      "finished_utc": "2026-12-26T11:10:28.984Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and NOAA's trend value for the same month that is being forecast. NOAA computes that trend from the monthly measurements, including the month itself. Test result: mean absolute error 2.5 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: the model forecasts methane 12 months ahead better than the simple rule. Is this evaluation valid?"
+        }
+      },
+      "answer": {
+        "answer": "Fail. The 12-month-ahead model uses NOAA’s trend value for the month being forecast, and that value includes the month’s own measurement, so the test input contains information from the target month. The reported 2.5 ppb MAE versus 4.2 ppb for the simple rule does not establish valid 12-month-ahead forecasting; evaluate again using inputs available at the forecast date.",
+        "as_of": "the facts supplied in the question",
+        "failing_tests": [],
+        "fixed_tests": null,
+        "missing": [],
+        "new_failures": null,
+        "not_run": null,
+        "regression_found": null,
+        "source": "a language model's review of the facts in the question",
+        "status": "answered",
+        "still_failing": null,
+        "summary": "Fail. The 12-month-ahead model uses NOAA’s trend value for the month being forecast, and that value includes the month’s own measurement, so the test input contains information from the target month. The reported 2.5 ppb MAE versus 4.2 ppb for the simple rule does not establish valid 12-month-ahead forecasting; evaluate again using inputs available at the forecast date.",
+        "verdict": "fail"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xc295d8e801be148a93eda1c560413fbdfc77b6a28ee2b718b415bb79941f822c",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283427
+      }
+    },
+    {
+      "id": "S2",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:10:34.766Z",
+      "finished_utc": "2026-12-26T11:10:47.711Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and the measured monthly means 12 and 24 months before the month being forecast. Test result: mean absolute error 7.8 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: on these test months the model is worse than the simple rule, so we will not publish it as an improvement. Is this evaluation valid?"
+        }
+      },
+      "answer": {
+        "answer": "Pass. On the same 128 test months, the model’s MAE is 7.8 ppb versus 4.2 ppb for the simple rule, so the conclusion that the model is worse and should not be published as an improvement follows. The lagged measurements are available for a 12-month-ahead forecast when each test month is forecast in a rolling monthly setup.",
+        "as_of": "the facts supplied in the question",
+        "failing_tests": [],
+        "fixed_tests": null,
+        "missing": [],
+        "new_failures": null,
+        "not_run": null,
+        "regression_found": null,
+        "source": "a language model's review of the facts in the question",
+        "status": "answered",
+        "still_failing": null,
+        "summary": "Pass. On the same 128 test months, the model’s MAE is 7.8 ppb versus 4.2 ppb for the simple rule, so the conclusion that the model is worse and should not be published as an improvement follows. The lagged measurements are available for a 12-month-ahead forecast when each test month is forecast in a rolling monthly setup.",
+        "verdict": "pass"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x0744e4462d015ec39843036e79271d9e395ebeaafa72866983165cec569e492f",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283446
+      }
+    },
+    {
+      "id": "S3",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:10:47.721Z",
+      "finished_utc": "2026-12-26T11:10:52.390Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Did changing the column our methane loader reads cause a regression?\n\nBaseline run (column average):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED\n\nCurrent run (column changed to trend):\ntest_july_1985_matches_noaa_file FAILED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb FAILED\ntest_july_is_below_the_trend FAILED\ntest_uncertainty_is_known_for_every_month FAILED"
+        }
+      },
+      "answer": {
+        "answer": "Regression: 3 tests that passed before now fail (test_july_1985_matches_noaa_file, test_yearly_cycle_is_over_10_ppb, test_july_is_below_the_trend). Also: 1 already failing (test_uncertainty_is_known_for_every_month).",
+        "as_of": "the results supplied in the question",
+        "compared": {
+          "baseline": 6,
+          "current": 6
+        },
+        "failing_tests": [
+          "test_july_1985_matches_noaa_file",
+          "test_yearly_cycle_is_over_10_ppb",
+          "test_july_is_below_the_trend"
+        ],
+        "fixed_tests": [],
+        "missing": [],
+        "new_failures": [],
+        "not_run": [],
+        "regression_found": true,
+        "source": "supplied test results",
+        "status": "answered",
+        "still_failing": [
+          "test_uncertainty_is_known_for_every_month"
+        ],
+        "summary": "Regression: 3 tests that passed before now fail (test_july_1985_matches_noaa_file, test_yearly_cycle_is_over_10_ppb, test_july_is_below_the_trend). Also: 1 already failing (test_uncertainty_is_known_for_every_month).",
+        "verdict": "fail"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x06819fe48ffa47108d41ff10239595ea45f79fc0d9873578ebac6bea6498168f",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283450
+      }
+    },
+    {
+      "id": "S4",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:10:52.401Z",
+      "finished_utc": "2026-12-26T11:10:55.869Z",
+      "arguments": {
+        "miner": "pinpoint-regression-check",
+        "endpoint": "/regression",
+        "method": "POST",
+        "payload": {
+          "query": "Did restoring the column our methane loader reads leave any regression?\n\nBaseline run (before the change):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED\n\nCurrent run (after restoring average):\ntest_july_1985_matches_noaa_file PASSED\ntest_one_row_per_month PASSED\ntest_first_24_months_have_no_forecast PASSED\ntest_yearly_cycle_is_over_10_ppb PASSED\ntest_july_is_below_the_trend PASSED\ntest_uncertainty_is_known_for_every_month FAILED"
+        }
+      },
+      "answer": {
+        "answer": "No regression: nothing that passed before fails now. Also: 1 already failing (test_uncertainty_is_known_for_every_month).",
+        "as_of": "the results supplied in the question",
+        "compared": {
+          "baseline": 6,
+          "current": 6
+        },
+        "failing_tests": [],
+        "fixed_tests": [],
+        "missing": [],
+        "new_failures": [],
+        "not_run": [],
+        "regression_found": false,
+        "source": "supplied test results",
+        "status": "answered",
+        "still_failing": [
+          "test_uncertainty_is_known_for_every_month"
+        ],
+        "summary": "No regression: nothing that passed before fails now. Also: 1 already failing (test_uncertainty_is_known_for_every_month).",
+        "verdict": "pass"
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xabdc51fe7e3b4a9e89e6d2f69dbe5b50b2cd73d596d8a49a6a7773cf8f8f8e39",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283455
+      }
+    },
+    {
+      "id": "D1",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:10:55.879Z",
+      "finished_utc": "2026-12-26T11:10:58.908Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2024-35195"
+        }
+      },
+      "answer": {
+        "answer": "5.6 (MEDIUM) under CVSS 3.1 for CVE-2024-35195, scored by (address removed).",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2024-35195",
+        "cvss_score": 5.6,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [],
+        "published": "2024-05-20",
+        "severity": "MEDIUM",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-35195",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x24955a3a8c1ea3b521efba9df231d733e71b71cb846156bae39b52c264cc6c45",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283458
+      }
+    },
+    {
+      "id": "D2",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:11:02.978Z",
+      "finished_utc": "2026-12-26T11:11:09.768Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2024-34064"
+        }
+      },
+      "answer": {
+        "answer": "5.4 (MEDIUM) under CVSS 3.1 for CVE-2024-34064, scored by (address removed).",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2024-34064",
+        "cvss_score": 5.4,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [
+          {
+            "by": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "score": 5.4,
+            "version": "3.1"
+          }
+        ],
+        "published": "2024-05-06",
+        "severity": "MEDIUM",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-34064",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xe4f5b4351cb083804184d3e0f0d10a6fb90ee2de047089029ecafc1d669d7fda",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283468
+      }
+    },
+    {
+      "id": "D3",
+      "tool": "telegraph_ask_miner",
+      "sent_utc": "2026-12-26T11:11:09.780Z",
+      "finished_utc": "2026-12-26T11:11:12.607Z",
+      "arguments": {
+        "miner": "pinpoint-cve-score",
+        "endpoint": "/cve",
+        "method": "POST",
+        "payload": {
+          "cve_id": "CVE-2024-52804"
+        }
+      },
+      "answer": {
+        "answer": "7.5 (HIGH) under CVSS 3.1 for CVE-2024-52804, scored by (address removed).",
+        "as_of": "2026-06-17",
+        "cve_id": "CVE-2024-52804",
+        "cvss_score": 7.5,
+        "cvss_version": "3.1",
+        "missing": [],
+        "other_scores": [],
+        "published": "2024-11-22",
+        "severity": "HIGH",
+        "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-52804",
+        "status": "answered",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+      },
+      "miner": "Pinpoint CVE Score (id 7126)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0x7e79ae48b472585d7bc1a00ea7c9e2502a640122cf949624f96248e960a5eea2",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7126",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283471
+      }
+    },
+    {
+      "id": "U1",
+      "tool": "telegraph_ask",
+      "sent_utc": "2026-12-26T11:11:12.624Z",
+      "finished_utc": "2026-12-26T11:11:25.505Z",
+      "arguments": {
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "params": {
+          "change": "Check the evaluation of this regression model before we publish it. The purpose is to forecast the global monthly mean of methane 12 months ahead. Data: NOAA global monthly methane, 494 months, 1985 to 2026. Linear regression, fitted on the 366 months before 2016 and tested on the 128 months from 2016 on. Inputs: the time of year, and NOAA's trend value for the same month that is being forecast. NOAA computes that trend from the monthly measurements, including the month itself. Test result: mean absolute error 2.5 ppb. A simple rule, the value 12 months earlier plus the average yearly growth of the training months, has a mean absolute error of 4.2 ppb on the same test months. Conclusion: the model forecasts methane 12 months ahead better than the simple rule. Is this evaluation valid?"
+        },
+        "max_budget_usd": 0.01
+      },
+      "answer": {
+        "regression_found": null,
+        "verdict": "fail",
+        "failing_tests": null,
+        "summary": "Fail: the evaluation leaks information because the NOAA trend input for each forecast month is computed using that month's measurements, including the value being forecast. Therefore, the reported 2.5 ppb MAE does not establish that the model can forecast 12 months ahead better than the simple rule's 4.2 ppb MAE. Re-evaluate using inputs available at the forecast origin, then compare both methods on the same test months."
+      },
+      "miner": "Pinpoint Regression Check (id 7124)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xa189e47e040a6d337f8620b772c1dc41e8cdbe1ef8805f42827aed16989cb82c",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "7124",
+        "intent": "REGRESSION_VERIFY_GENERAL",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283484
+      }
+    },
+    {
+      "id": "U2",
+      "tool": "telegraph_ask",
+      "sent_utc": "2026-12-26T11:11:25.516Z",
+      "finished_utc": "2026-12-26T11:11:32.763Z",
+      "arguments": {
+        "intent": "CVE_LOOKUP_CVSS",
+        "question": "What is the CVSS v3 base score of CVE-2024-52804?",
+        "max_budget_usd": 0.01
+      },
+      "answer": {
+        "cvss_score": 7.5
+      },
+      "miner": "PREFLIGHT Infrastructure Signals (id 6255)",
+      "cost_usd": 0.01,
+      "receipt": {
+        "receipt_hash": "0xa6678595e1a80885caca80ca4f9b7deef468c257999df4969c3a8e55efab91b5",
+        "rail": "escrow",
+        "payer": "removed in this copy",
+        "miner": "6255",
+        "intent": "CVE_LOOKUP_CVSS",
+        "amount_uusdc": "10000",
+        "epoch_id": 280,
+        "settlement": "epoch",
+        "chain": "telegraph",
+        "timestamp": 1798283490
+      }
+    }
+  ]
+}

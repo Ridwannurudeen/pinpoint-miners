@@ -1,0 +1,73 @@
+version: "1"
+kind: miner
+slug: pinpoint-crypto-price
+protocol: generic
+name: Pinpoint Crypto Price
+description: >-
+  Gives the current US dollar price of a cryptocurrency, found by ticker, name or pair, from at least two venues that agree to within 2%. Each venue used is returned with its price and time; one clear outlier is left out and named in the answer. Says which asset was priced, follows renamed tickers such as MATIC to POL, and gives no price for an ambiguous ticker or when the venues disagree without a clear outlier. Exchange prices provided by CoinLore.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /price
+    external_path: /price
+    method: POST
+    content_type: application/json
+    description: >-
+      Current US dollar price of a cryptocurrency. Returns price_usd, the symbol and name of the asset priced, the
+      venues used with their prices and times, and how far apart they are.
+    intents: [CRYPTO_PRICE_USD]
+    params:
+      body:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Ticker, name or pair of the cryptocurrency, for example BTC, Ethereum or SOL/USD. If the ticker stands for more than one asset, give the full name."
+input_schema:
+  type: object
+  required: [symbol]
+  properties:
+    symbol: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    price_usd: { type: number, description: "US dollars for one coin" }
+    symbol: { type: string, description: "Ticker of the asset that was priced" }
+    name: { type: string }
+    venues:
+      type: array
+      description: "The venues that agree, each with its pair, price in US dollars and time"
+      items:
+        type: object
+        properties:
+          venue: { type: string }
+          pair: { type: string }
+          price: { type: number }
+          time: { type: string }
+    spread_percent: { type: number, description: "Difference between the highest and the lowest venue price" }
+intent_mapping:
+  CRYPTO_PRICE_USD:
+    endpoint: /price
+    input:
+      symbol: { from: symbol }
+    output:
+      price_usd: { path: price_usd }
+      symbol: { path: symbol }
+      name: { path: name }
+      venues: { path: venues }
+      spread_percent: { path: spread_percent }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - CRYPTO_PRICE_USD

@@ -1,0 +1,87 @@
+version: "1"
+kind: miner
+slug: pinpoint-tx-lookup
+protocol: generic
+name: Pinpoint Transaction Lookup
+description: >-
+  Looks up one transaction by its hash on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet or BNB Smart Chain. Reads the receipt from several public nodes and looks for a second one that agrees. Returns status, sender, recipient, block, exact value, the full fee (layer-1 data and blob charges included), time and token transfers. A node fault is never reported as "not found".
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /tx
+    external_path: /tx
+    method: POST
+    content_type: application/json
+    description: >-
+      Looks up a transaction by hash. Returns tx_hash, status (confirmed, reverted, pending or not_found), from, to, block_number and
+      value_eth, with gas used, total fee, time, confirmations and token transfers.
+    intents: [ONCHAIN_TX_LOOKUP_GENERAL]
+    params:
+      body:
+        required:
+          - name: tx_hash
+            type: string
+            intents: ["*"]
+            description: "Transaction hash: 0x followed by 64 hexadecimal characters. A block explorer link to the transaction also works."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: >-
+              Network the transaction is on, by name or chain id: ethereum (1), polygon (137), arbitrum (42161), base
+              (8453), optimism (10) or bnb (56). If absent, all six are searched.
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question, word for word"
+input_schema:
+  type: object
+  required: [tx_hash]
+  properties:
+    tx_hash: { type: string }
+    chain: { type: string }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "confirmed (in a block and succeeded), reverted (in a block and failed), pending (not yet in a block) or not_found (at least two full-history nodes of every chain searched do not know the hash). cannot_determine if the nodes could not be read, invalid_input if it is not a transaction hash" }
+    answer: { type: string }
+    tx_hash: { type: string }
+    from: { type: string }
+    to: { type: string, description: "Null when a contract is created" }
+    block_number: { type: integer }
+    value_eth: { type: number, description: "In whole native units: ETH, POL or BNB" }
+    chain: { type: string }
+    value_wei: { type: string, description: "The same value, exact" }
+    gas_used: { type: integer }
+    fee_eth: { type: number, description: "Everything the sender paid, in whole native units" }
+    timestamp: { type: string }
+    contract_created: { type: string }
+    confirmations: { type: integer }
+    token_transfers: { type: array, items: { type: object } }
+intent_mapping:
+  ONCHAIN_TX_LOOKUP_GENERAL:
+    endpoint: /tx
+    input:
+      tx_hash: { from: tx_hash }
+      chain: { from: chain }
+    output:
+      tx_hash: { path: tx_hash }
+      status: { path: status }
+      from: { path: from }
+      to: { path: to }
+      block_number: { path: block_number }
+      value_eth: { path: value_eth }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - ONCHAIN_TX_LOOKUP_GENERAL

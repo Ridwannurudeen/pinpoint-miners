@@ -1,0 +1,88 @@
+version: "1"
+kind: miner
+slug: pinpoint-onchain-balance
+protocol: generic
+name: Pinpoint Onchain Balance
+description: >-
+  Reads the native-coin balance and the transaction count of one address at one block on Ethereum, Polygon PoS or Arbitrum One from public archive nodes. Two providers are compared and a disagreement is reported instead of an answer. Returns the block time and the providers used.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /onchain
+    external_path: /onchain
+    method: POST
+    content_type: application/json
+    description: >-
+      Reads the native-coin balance (ETH or POL) and transaction count (nonce) of an address at a stated block on
+      ethereum, polygon or arbitrum. Returns balance_gwei, balance, tx_count, chain, address and block.
+    intents: [ONCHAIN_METRIC_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "Wallet or contract address: 0x followed by 40 hexadecimal characters."
+          - name: block
+            type: integer
+            intents: ["*"]
+            description: "Block number to read at, as a plain whole number without separators, 0 or higher."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: >-
+              Chain to read, one of: ethereum (Ethereum mainnet, coin ETH), polygon (Polygon PoS, coin POL, formerly
+              MATIC), arbitrum (Arbitrum One, coin ETH). Defaults to ethereum.
+          - name: metric
+            type: string
+            intents: ["*"]
+            description: >-
+              Which figure the request is about, one of: balance (native-coin balance), tx_count (number of transactions
+              sent, the nonce). Defaults to balance.
+input_schema:
+  type: object
+  required: [address, block]
+  properties:
+    address: { type: string, pattern: "^0x[0-9a-fA-F]{40}$" }
+    block: { type: integer, minimum: 0 }
+    chain: { type: string, enum: [ethereum, polygon, arbitrum] }
+    metric: { type: string, enum: [balance, tx_count] }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    balance_gwei: { type: number }
+    balance: { type: string, description: "In ETH or POL, exact" }
+    tx_count: { type: integer }
+    chain: { type: string }
+    address: { type: string }
+    block: { type: integer }
+intent_mapping:
+  ONCHAIN_METRIC_VERIFY_GENERAL:
+    endpoint: /onchain
+    input:
+      address: { from: address }
+      block: { from: block }
+      chain: { from: chain }
+      metric: { from: metric }
+    output:
+      balance_gwei: { path: balance_gwei }
+      address: { path: address }
+      block: { path: block }
+      chain: { path: chain }
+      tx_count: { path: tx_count }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - ONCHAIN_METRIC_VERIFY_GENERAL

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "R1",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The weeks were shuffled at random into 2179 for training and 545 for testing, so test weeks from 1974.46 to 2026.82 lie between training weeks. Test results: linear regression: mean absolute error 0.7 ppm, R2 0.9991; random forest: mean absolute error 0.36 ppm, R2 0.9997. Conclusion: the random forest is the better method for forecasting future CO2. Is this evaluation valid?"
+      }
+    }
+  },
+  {
+    "id": "R2",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The split is by time: the first 2179 weeks for training and the last 545 weeks, from 2016.48 to 2026.95, for testing. Test results: linear regression: mean absolute error 2.33 ppm, R2 0.9029; random forest: mean absolute error 11.07 ppm, R2 -1.7517. Conclusion: of these two methods, linear regression is the better one for forecasting later weeks on this record. Is this evaluation valid?"
+      }
+    }
+  },
+  {
+    "id": "R3",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Did the change to the missing-value code in our CO2 loader cause a regression?\n\nBaseline run (missing value -999.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED\n\nCurrent run (missing value changed to -99.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm FAILED\ntest_missing_weeks_are_dropped FAILED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year FAILED\ntest_features_have_six_columns PASSED"
+      }
+    }
+  },
+  {
+    "id": "R4",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-regression-check",
+      "endpoint": "/regression",
+      "method": "POST",
+      "payload": {
+        "query": "Did restoring the missing-value code in our CO2 loader leave any regression?\n\nBaseline run (before the change):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED\n\nCurrent run (after restoring -999.99):\ntest_first_week_matches_noaa_file PASSED\ntest_no_value_below_300_ppm PASSED\ntest_missing_weeks_are_dropped PASSED\ntest_weeks_are_in_time_order PASSED\ntest_growth_since_2015_is_2_to_3_ppm_per_year PASSED\ntest_features_have_six_columns PASSED"
+      }
+    }
+  },
+  {
+    "id": "C1",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2022-21797"
+      }
+    }
+  },
+  {
+    "id": "C2",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2024-5206"
+      }
+    }
+  },
+  {
+    "id": "C3",
+    "tool": "telegraph_ask_miner",
+    "arguments": {
+      "miner": "pinpoint-cve-score",
+      "endpoint": "/cve",
+      "method": "POST",
+      "payload": {
+        "cve_id": "CVE-2023-4863"
+      }
+    }
+  },
+  {
+    "id": "T1",
+    "tool": "telegraph_ask",
+    "arguments": {
+      "intent": "REGRESSION_VERIFY_GENERAL",
+      "params": {
+        "change": "Check the evaluation of this regression model before we publish it. The purpose is to forecast CO2 in future weeks. Data: NOAA weekly CO2 at Mauna Loa, 2724 weeks with a measurement, 1974 to 2026. Both models use only the date (trend and yearly cycle) as input and are fitted on the training weeks only. The weeks were shuffled at random into 2179 for training and 545 for testing, so test weeks from 1974.46 to 2026.82 lie between training weeks. Test results: linear regression: mean absolute error 0.7 ppm, R2 0.9991; random forest: mean absolute error 0.36 ppm, R2 0.9997. Conclusion: the random forest is the better method for forecasting future CO2. Is this evaluation valid?"
+      },
+      "max_budget_usd": 0.01
+    }
+  },
+  {
+    "id": "T2",
+    "tool": "telegraph_ask",
+    "arguments": {
+      "intent": "CVE_LOOKUP_CVSS",
+      "question": "What is the CVSS v3 base score of CVE-2022-21797?",
+      "max_budget_usd": 0.01
+    }
+  }
+]

@@ -1,0 +1,88 @@
+version: "1"
+kind: miner
+slug: pinpoint-email-security
+protocol: generic
+name: Pinpoint Email Security
+description: >-
+  Checks the mail security of a domain in live DNS: MX, SPF with its syntax and every lookup counted through includes and redirects, DMARC with the policy a subdomain inherits, and DKIM if a selector is given. Judges the headers of a message for spoofing from the text supplied. A public resolver and the domain's own name servers are compared, and the answer names those used. DKIM keys cannot be listed without a selector, and the answer says so instead of guessing.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /email
+    external_path: /email
+    method: POST
+    content_type: application/json
+    description: >-
+      Looks up one type of DNS record for a mail domain and checks its SPF, DMARC and DKIM. Returns lookup_ok (the
+      lookup returned NOERROR), the records, mx, spf, spf_valid, spf_lookups, dmarc, dmarc_policy and protection.
+    intents: [EMAIL_SECURITY_GENERAL]
+    params:
+      body:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "The mail domain to check, such as example.com. For a mail address, the part after the @."
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "The DNS record type to look up at that domain: MX for its mail servers, TXT for SPF, DMARC and DKIM questions; also A, AAAA, NS or another common type."
+        optional:
+          - name: dkim_selector
+            type: string
+            intents: ["*"]
+            description: "The DKIM selector if the request names one. Omit it otherwise."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question, word for word."
+input_schema:
+  type: object
+  required: [domain, record_type]
+  properties:
+    domain: { type: string, minLength: 1, maxLength: 300 }
+    record_type: { type: string }
+    dkim_selector: { type: string }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    lookup_ok: { type: boolean, description: "True if the DNS lookup returned NOERROR, even without records" }
+    domain: { type: string }
+    record_type: { type: string }
+    records: { type: array }
+    mx: { type: array }
+    spf: { type: string }
+    spf_valid: { type: boolean }
+    spf_lookups: { type: integer }
+    dmarc: { type: string }
+    dmarc_policy: { type: string, enum: [none, quarantine, reject] }
+    dkim_selector: { type: string }
+    dkim_found: { type: boolean }
+    protection: { type: string, enum: [strong, partial, none] }
+    header_findings: { type: array }
+    spoofing_suspected: { type: boolean }
+    as_of: { type: string }
+intent_mapping:
+  EMAIL_SECURITY_GENERAL:
+    endpoint: /email
+    input:
+      domain: { from: domain }
+      record_type: { from: record_type }
+    output:
+      lookup_ok: { path: lookup_ok }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - EMAIL_SECURITY_GENERAL
