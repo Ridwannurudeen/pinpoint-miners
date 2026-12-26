@@ -52,7 +52,7 @@ curl -s https://miners.gudman.xyz/tx -H 'content-type: application/json' -d '{"t
 | Second set, the same day, after fixes | 9 of 10, 2 of 2 |
 | Telegraph's own validation | None: the service is not registered yet |
 | Telegraph score, read on 26 December | None yet |
-| Uptime | Not in the [public check](https://github.com/Ridwannurudeen/pinpoint-uptime) yet |
+| Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
 
