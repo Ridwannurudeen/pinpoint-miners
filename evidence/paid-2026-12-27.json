@@ -1,0 +1,90 @@
+{
+  "about": "One request that we sent to our own hashprice service through the Telegraph MCP server. The block is real; it is not independent demand. This copy leaves out the paying address.",
+  "network": "Ethereum Sepolia testnet (test USDC)",
+  "requests": [
+    {
+      "tool": "telegraph_ask_miner",
+      "arguments": {
+        "miner": "pinpoint-hashprice",
+        "endpoint": "/hashprice",
+        "method": "POST",
+        "payload": {
+          "block_height": 981487
+        }
+      },
+      "logged_utc": "2026-12-27T10:52:01.434Z",
+      "result_logged_utc": "2026-12-27T10:52:21.225Z",
+      "result": {
+        "answer": {
+          "answer": "46860.49 sats per PH/s per day at Bitcoin block 981487 (about $22.97), from that block's own subsidy and fees; 47064.42 sats with fees averaged over the last 144 blocks. Fees were 0.4% of the block's reward.",
+          "as_of": "block 981487 (2026-12-24T23:59:07.000Z)",
+          "block_height": 981487,
+          "btc_usd": 49024,
+          "difficulty": 134676186573113.92,
+          "fee_share_percent": 0.4,
+          "fees_sats": 1221095,
+          "hashprice_144_block_sats_per_ph_day": 47064.4158186,
+          "hashprice_btc_per_ph_day": 0.000468604864703,
+          "hashprice_sats_per_ph_day": 46860.4864703,
+          "hashprice_usd_per_ph_day": 22.9729,
+          "hashrate_eh_s": 964.049694803,
+          "mean_fees_sats": 2586359.1,
+          "method": "(subsidy + fees of the block) x 86400 x 1e15 / (difficulty x 2^32)",
+          "missing": [],
+          "result": 46860.49,
+          "result_unit": "sats per PH/s per day",
+          "source": "https://mempool.space/block/000000000000000000005544a450f45af41343560c39402f89e2b8a4d06c2baf",
+          "status": "answered",
+          "subsidy_sats": 312500000
+        },
+        "miner": "Pinpoint Bitcoin Hashprice (id 7127)",
+        "result_shape": "raw",
+        "cost_usd": 0.01,
+        "payments": [
+          {
+            "miner": "pinpoint-hashprice",
+            "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+            "amount_uusdc": 10000,
+            "receipt_hash": "0x56acaad93806acb8ba5cc1d3191f4f2b535dd1bf4bea7138f4f3dec8f388eccd",
+            "signal_hash": "0x40aa675b7fbe80a6f96a632c74995b3cac04c2fa585dff991640cef0d25ac6fc",
+            "raw_result": {
+              "answer": "46860.49 sats per PH/s per day at Bitcoin block 981487 (about $22.97), from that block's own subsidy and fees; 47064.42 sats with fees averaged over the last 144 blocks. Fees were 0.4% of the block's reward.",
+              "as_of": "block 981487 (2026-12-24T23:59:07.000Z)",
+              "block_height": 981487,
+              "btc_usd": 49024,
+              "difficulty": 134676186573113.92,
+              "fee_share_percent": 0.4,
+              "fees_sats": 1221095,
+              "hashprice_144_block_sats_per_ph_day": 47064.4158186,
+              "hashprice_btc_per_ph_day": 0.000468604864703,
+              "hashprice_sats_per_ph_day": 46860.4864703,
+              "hashprice_usd_per_ph_day": 22.9729,
+              "hashrate_eh_s": 964.049694803,
+              "mean_fees_sats": 2586359.1,
+              "method": "(subsidy + fees of the block) x 86400 x 1e15 / (difficulty x 2^32)",
+              "missing": [],
+              "result": 46860.49,
+              "result_unit": "sats per PH/s per day",
+              "source": "https://mempool.space/block/000000000000000000005544a450f45af41343560c39402f89e2b8a4d06c2baf",
+              "status": "answered",
+              "subsidy_sats": 312500000
+            }
+          }
+        ],
+        "signal_hash": "0x40aa675b7fbe80a6f96a632c74995b3cac04c2fa585dff991640cef0d25ac6fc",
+        "receipt": {
+          "receipt_hash": "0x56acaad93806acb8ba5cc1d3191f4f2b535dd1bf4bea7138f4f3dec8f388eccd",
+          "rail": "escrow",
+          "payer": "removed in this copy",
+          "miner": "7127",
+          "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+          "amount_uusdc": "10000",
+          "epoch_id": 288,
+          "settlement": "epoch",
+          "chain": "telegraph",
+          "timestamp": 1798368739
+        }
+      }
+    }
+  ]
+}
