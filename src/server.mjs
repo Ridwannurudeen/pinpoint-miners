@@ -18,8 +18,14 @@ import { fx, direct as fxDirect, fields as fxFields } from './fx.mjs'
 import { convert, direct as convertDirect, fields as convertFields } from './convert.mjs'
 import { cert, direct as certDirect, fields as certFields } from './cert.mjs'
 import { price, direct as priceDirect, fields as priceFields } from './price.mjs'
+import { patch } from './patch.mjs'
+import { temperature, direct as temperatureDirect } from './temperature.mjs'
+import { macro, direct as macroDirect } from './macro.mjs'
+import { registry, direct as registryDirect } from './registry.mjs'
+import { supply, direct as supplyDirect } from './supply.mjs'
 
 Object.assign(direct, { dns: dnsDirect, email: emailDirect, tx: txDirect, triage: triageDirect, fx: fxDirect, convert: convertDirect, cert: certDirect, price: priceDirect })
+Object.assign(direct, { temperature: temperatureDirect, macro: macroDirect, registry: registryDirect, supply: supplyDirect })
 
 const FIELDS = {
   invoice: [invoice, ['reconciled', 'discrepancy', 'explanation', 'mismatched_items', 'discrepancies']],
@@ -35,11 +41,16 @@ const FIELDS = {
   fx: [fx, fxFields],
   convert: [convert, convertFields],
   cert: [cert, certFields],
-  price: [price, priceFields]
+  price: [price, priceFields],
+  patch: [patch, ['conclusion', 'passed', 'commit', 'pipeline']],
+  temperature: [temperature, ['temperature_c', 'station', 'station_name', 'place', 'observed_at', 'station_distance_km']],
+  macro: [macro, ['rate_pct', 'country', 'country_code', 'indicator', 'indicator_code', 'year', 'updated']],
+  registry: [registry, ['legal_name', 'registration_id', 'active', 'jurisdiction', 'registered_address', 'incorporated', 'lei', 'entity_status', 'registration_status', 'registered_as', 'registry_authority', 'registry_authority_id', 'headquarters_address', 'alternative_names', 'candidates']],
+  supply: [supply, ['total_supply', 'symbol', 'name', 'decimals', 'chain', 'contract', 'block', 'block_time', 'total_supply_raw', 'burn_balances', 'burned_total', 'burned_share_percent', 'confirmed_by']]
 }
 
 // For these a question sent along with the fields says more than the fields do. They are the fallback if it cannot be read.
-const QUESTION_FIRST = new Set(['hashprice', 'dns', 'email', 'tx', 'triage', 'cert', 'price'])
+const QUESTION_FIRST = new Set(['hashprice', 'patch', 'dns', 'email', 'tx', 'triage', 'cert', 'price'])
 const needsReader = (pilot, body, given) => !given || QUESTION_FIRST.has(pilot) && typeof body.query === 'string' && body.query.trim() !== ''
 
 // Questions read by a model cost money, so there is a ceiling for the day and a share for each caller.
@@ -93,10 +104,10 @@ export const server = http.createServer(async (req, res) => {
   let body
   try { body = JSON.parse(raw) } catch { return send(400, { error: 'body must be JSON' }) }
   const long = Object.entries(body ?? {}).find(([k, v]) => typeof v === 'string' && v.length > 500 && !DOCUMENTS.has(k) && !(pilot === 'triage' && k === 'cve_id')); if (long) return send(400, { error: `${long[0].slice(0, 40)} is too long` })
-  const given = body && direct[pilot]?.(body)
-  const over = needsReader(pilot, body, given) && refused(req.headers['x-real-ip'] ?? 'local')
-  if (over && !given) return send(429, { error: 'daily limit reached, try again tomorrow' })
   try {
+    const given = body && direct[pilot]?.(body)
+    const over = needsReader(pilot, body, given) && refused(req.headers['x-real-ip'] ?? 'local')
+    if (over && !given) return send(429, { error: 'daily limit reached, try again tomorrow' })
     const out = await ask(pilot, body, over ? [] : undefined, req.headers['x-real-ip'])
     send(200, out)
     // Temporary, to find misunderstood questions; off unless a file is set.

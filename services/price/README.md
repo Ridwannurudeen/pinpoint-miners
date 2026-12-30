@@ -2,7 +2,7 @@
 
 Gives the current US dollar price of a cryptocurrency from at least two venues that agree to within 2%, each with its price and time. It gives no price for a ticker that stands for two coins.
 
-`POST https://miners.gudman.xyz/price` | **Live, not registered as a Miner yet** | Intent `CRYPTO_PRICE_USD` | Telegraph testnet
+`POST https://miners.gudman.xyz/price` | Miner [7348](https://devnode.telegraphprotocol.com/api/miners/7348) | Intent `CRYPTO_PRICE_USD` | Telegraph testnet
 
 ## Try it
 
@@ -12,15 +12,15 @@ No key and no payment for a direct call. Questions sent to the service are saved
 curl -s https://miners.gudman.xyz/price -H 'content-type: application/json' -d '{"symbol":"MATIC"}'
 ```
 
-Main fields of the reply, read on 26 December 2026. The figures move:
+Main fields of the reply, read on 30 December 2026. The figures move:
 
 ```json
 {
   "status": "answered",
-  "price_usd": 0.0562395,
+  "price_usd": 0.05593492,
   "symbol": "POL",
   "name": "Polygon",
-  "answer": "$0.056239 is the current price of Polygon (POL), from 2 venues that agree to within 0.06%. MATIC was renamed POL, one for one."
+  "answer": "0.05593492 US dollars is the current price of Polygon (POL), from 2 venues that agree to within 0.05%. MATIC was renamed POL, one for one."
 }
 ```
 
@@ -48,8 +48,8 @@ curl -s https://miners.gudman.xyz/price -H 'content-type: application/json' -d '
 |---|---|
 | Our exam, 26 December 2026, on the server, after fixes | 19 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 10 of 10, 2 of 2 |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 2 of 2, on 28 December |
+| Telegraph score, read on 30 December | 0.98 in epoch 308, rank 26. From 0.834 to 0.995 over 13 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -71,8 +71,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code finds out which asset is meant, follows renamed tickers, and takes the median of fresh prices from exchanges, an oracle and Chainlink feeds. One clear outlier is left out and named. No model is involved when `symbol` is sent.
 
 - Source: [src/price.mjs](../../src/price.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `a9233417b2e450fd3897adea7ed30d5f587a6c72e173cac8dc85b2d6aa8a2845`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs price`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `43aed9838237164f81d0f3804813616c9382e58a636c01781124ec94b0f2a249`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs price`
 
 ## Data sources
 

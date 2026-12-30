@@ -198,7 +198,8 @@ async function readings(asset) {
 
 // Seven significant digits, written out in full.
 const tidy = x => Number(x.toPrecision(7))
-const money = x => { const v = tidy(x); return !v ? '$0' : `$${v >= 1 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: v >= 100 ? 2 : 4 }) : v.toFixed(Math.min(20, 4 - Math.floor(Math.log10(v)))).replace(/0+$/, '')}` }
+// The digits of the field, without a sign or separators, so that a reader who copies the figure from the text gets the same number.
+const money = x => { const v = tidy(x); return `${!v || v >= 1 ? v : v.toFixed(Math.min(20, 6 - Math.floor(Math.log10(v)))).replace(/0+$/, '')} US dollars` }
 const minutes = ms => Math.max(1, Math.round(ms / MINUTE))
 
 async function priceOf({ name: written, known, amount, claim }, listing) {
@@ -237,11 +238,11 @@ async function priceOf({ name: written, known, amount, claim }, listing) {
     claim?.compare === 'equal' && !foreign && 'A stated figure counts as right if it is within 1%, because the price moves all the time.',
     quote && !['USD', 'XUSD', 'ZUSD'].includes(quote) && `This is in US dollars, not ${quote}.`,
     slow && `The price from ${slow.venue} is renewed each time the price moves by half a percent, last at ${new Date(slow.at).toISOString()}.`,
-    tokens.length && `${tokens.map(t => `${t} pairs were converted at $${converted[t].toFixed(4)}`).join(' and ')}.`
+    tokens.length && `${tokens.map(t => `${t} pairs were converted at ${converted[t].toFixed(4)} US dollars`).join(' and ')}.`
   ].filter(Boolean).join(' ')
   const from = [exchanges.length && 'exchange prices provided by CoinLore (https://www.coinlore.com)', ...chain.map(r => r.venue)].filter(Boolean).join(', ')
   return answered(said + facts + (notes && ` ${notes}`), {
-    price_usd: price, symbol: asset.symbol, name: asset.name, venues: venues.map(r => ({ venue: r.venue, pair: r.pair, price: tidy(r.price), time: new Date(r.at).toISOString() })), spread_percent: Number(gap.toFixed(3)), ...(odd && { left_out: { venue: odd.venue, pair: odd.pair, price: tidy(odd.price), time: new Date(odd.at).toISOString() } }), ...(amount !== null && { amount, value_usd: worth })
+    price_usd: price, symbol: asset.symbol, name: asset.name, venues: venues.map(r => ({ venue: r.venue, pair: r.pair, usd: tidy(r.price), time: new Date(r.at).toISOString() })), spread_percent: Number(gap.toFixed(3)), ...(odd && { left_out: { venue: odd.venue, pair: odd.pair, usd: tidy(odd.price), time: new Date(odd.at).toISOString() } }), ...(amount !== null && { amount, value_usd: worth })
   }, new Date(oldest).toISOString(), from)
 }
 

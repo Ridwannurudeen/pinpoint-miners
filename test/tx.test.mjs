@@ -12,7 +12,8 @@ const hex = n => '0x' + BigInt(n).toString(16), word = n => BigInt(n).toString(1
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), T = '0x' + 'd4'.repeat(20)
 const USDT = '0xdac17f958d2ee523a2206206994597c13d831ec7', USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
 const TRANSFER = '0xddf252ad' + '0'.repeat(56), ETH = 10n ** 18n
-const IDS = { 'ethereum-public.nodies.app': 'ethereum', 'mainnet.rpc.sentio.xyz': 'ethereum', 'rpc-eth.blockmachine.io': 'ethereum', 'ethereum-rpc.publicnode.com': 'ethereum', 'api.blockvectra.com': 'polygon', 'rpc-polygon.blockmachine.io': 'polygon', 'matic.rpc.sentio.xyz': 'polygon', 'bsc-dataseed.bnbchain.org': 'bnb', 'bsc.nodereal.io': 'bnb', 'rpc-bsc.blockmachine.io': 'bnb', 'bsc.rpc.sentio.xyz': 'bnb' }
+const SEPOLIA = ['ethereum-sepolia-public.nodies.app', 'sepolia.rpc.sentio.xyz', 'sepolia.drpc.org', 'ethereum-sepolia-rpc.publicnode.com']
+const IDS = { 'ethereum-public.nodies.app': 'ethereum', 'mainnet.rpc.sentio.xyz': 'ethereum', 'rpc-eth.blockmachine.io': 'ethereum', 'ethereum-rpc.publicnode.com': 'ethereum', 'api.blockvectra.com': 'polygon', 'rpc-polygon.blockmachine.io': 'polygon', 'matic.rpc.sentio.xyz': 'polygon', 'bsc-dataseed.bnbchain.org': 'bnb', 'bsc.nodereal.io': 'bnb', 'rpc-bsc.blockmachine.io': 'bnb', 'bsc.rpc.sentio.xyz': 'bnb', ...Object.fromEntries(SEPOLIA.map(h => [h, 'sepolia'])) }
 
 // A canned network. `put` places a transaction on a chain; `faulty` and `patch` change what one node says.
 let world, seen = 1000
@@ -90,7 +91,7 @@ test('pending', async () => {
 
 test('one null does not make a hash unknown; two full nodes do', async () => {
   world.faulty['mainnet.rpc.sentio.xyz'] = world.faulty['ethereum-public.nodies.app'] = world.faulty['rpc-eth.blockmachine.io'] = 'null'
-  const none = await ask(H(1), 'eth'); assert.equal(none.status, 'not_found'); assert.match(none.answer, /^No transaction .* was found on Ethereum/)
+  const none = await ask(H(1), 'eth'); assert.equal(none.status, 'not_found'); assert.match(none.answer, /^Not found: no transaction .* was found on Ethereum/)
 })
 test('one find against two or more denials settles nothing', async () => {
   const [a, b, c, d] = Object.keys(IDS)
@@ -151,9 +152,61 @@ test('a transaction whose receipt no node gives', async () => {
 })
 
 test('chain: searched, wrong, uncovered', async () => {
-  const h = put('polygon'), found = await ask(h); assert.equal(found.chain, 'polygon'); assert.match(found.answer, /on Polygon PoS succeeded.*value 1 POL/)
-  const strayed = await ask(h, 'ethereum'); assert.equal(strayed.status, 'confirmed'); assert.match(strayed.answer, /^This transaction is on Polygon PoS; it was not found on Ethereum\. An arrival on another chain would be a different transaction\./)
+  const h = put('polygon'), found = await ask(h); assert.equal(found.chain, 'polygon'); assert.match(found.answer, /succeeded on Polygon PoS.*value 1 POL/)
+  const strayed = await ask(h, 'ethereum'); assert.equal(strayed.status, 'confirmed'); assert.match(strayed.answer, /^Confirmed: .* This transaction is on Polygon PoS; it was not found on Ethereum\. An arrival on another chain would be a different transaction\./)
   const other = await ask(h, 'Avalanche'); assert.equal(other.status, 'cannot_determine'); assert.match(other.answer, /^Avalanche is not covered.*does exist on Polygon/)
+})
+test('Sepolia is found when asked for as Ethereum, by name, chain id or not named', async () => {
+  const h = put('sepolia', { value: hex(1234567890123456789n), blockNumber: 12200597 })
+  const r = await ask(h, 'ethereum')
+  assert.deepEqual([r.status, r.chain, r.from, r.to, r.block_number, r.value_eth], ['confirmed', 'sepolia', A, B, 12200597, 1.2345678901234567])
+  assert.match(r.answer, /^Confirmed:/); assert.match(r.answer, /succeeded on the Sepolia testnet, not on Ethereum mainnet/); assert.match(r.answer, /its coin is test ETH/); assert.doesNotMatch(r.answer, /succeeded on Ethereum\b/)
+  assert.match(r.source, /^https:\/\/sepolia\.etherscan\.io\/tx\//); assert.ok(SEPOLIA.filter(n => world.requests[n] > 0).length >= 2)
+  for (const chain of [undefined, 'sepolia', 'Sepolia testnet', 'Ethereum Sepolia', '11155111', '0xaa36a7', 'eip155:11155111', 'chain id 11155111', 'https://sepolia.etherscan.io']) {
+    const got = await ask(h, chain)
+    assert.deepEqual([got.status, got.chain, got.block_number], ['confirmed', 'sepolia', 12200597], chain)
+    assert.match(got.answer, /^Confirmed:.*Sepolia testnet.*not on Ethereum mainnet.*test ETH/, chain)
+  }
+  assert.equal(tx.check(full({ tx_hashes: [h], chains: ['sepolia'] }), `${h} on Sepolia`), null)
+  assert.match(tx.check(full({ tx_hashes: [h], chains: ['sepolia'] }), `${h} on Ethereum`), /chain sepolia/)
+})
+test('a mainnet transaction is answered as before, without asking Sepolia', async () => {
+  const r = await ask(put('ethereum'), 'ethereum'); assert.equal(r.chain, 'ethereum'); assert.match(r.answer, /^Confirmed: the transaction succeeded on Ethereum in block 19000000/)
+  const open = await ask(put('ethereum')); assert.equal(open.chain, 'ethereum'); assert.match(open.answer, /^Confirmed: the transaction succeeded on Ethereum in block 19000000/)
+  for (const n of SEPOLIA) assert.equal(world.requests[n], undefined, n)
+})
+test('Sepolia reverted and pending keep their status word and testnet notice', async () => {
+  const bad = await ask(put('sepolia', {}, { status: '0x0' }), 'ethereum')
+  assert.deepEqual([bad.status, bad.chain, bad.value_eth], ['reverted', 'sepolia', 1]); assert.match(bad.answer, /^Reverted:.*Sepolia testnet, not on Ethereum mainnet.*test ETH/)
+  const open = await ask(put('sepolia', { blockNumber: null }, null), 'ethereum')
+  assert.deepEqual([open.status, open.chain, open.block_number], ['pending', 'sepolia', null]); assert.match(open.answer, /^Pending:.*Sepolia testnet, not on Ethereum mainnet.*test ETH/)
+})
+test('not_found is only said after Sepolia is checked; an unread Sepolia leaves it open', async () => {
+  const none = await ask(H(70), 'ethereum')
+  assert.equal(none.status, 'not_found'); assert.match(none.answer, /was found on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet, BNB Smart Chain, Sepolia: at least two nodes/)
+  reset(); for (const n of SEPOLIA) world.faulty[n] = 'down'
+  const open = await ask(H(71), 'ethereum'); assert.equal(open.status, 'cannot_determine'); assert.match(open.answer, /Sepolia could not be checked just now/); assert.doesNotMatch(open.answer, /BNB Smart Chain, Sepolia: at least two nodes/)
+  reset(); for (const n of SEPOLIA) world.faulty[n] = 'down'
+  const unread = await ask(H(72)); assert.equal(unread.status, 'cannot_determine'); assert.match(unread.answer, /Sepolia could not be checked just now/); assert.doesNotMatch(unread.answer, /Sepolia: at least two nodes/)
+})
+test('a Sepolia transaction never gives a plain Yes to a question about Ethereum', async () => {
+  const h = put('sepolia', { input: '0xa9059cbb', gas: hex(100000) }, { gasUsed: hex(60000), logs: moves([USDT, 5000000n]) })
+  world.tokens[USDT] = { symbol: 'USDT', decimals: 6 }
+  for (const f of [
+    full({ tx_hashes: [h], chains: ['ethereum'], claims: [claim('status', 'success')] }),
+    full({ tx_hashes: [h], chains: ['Ethereum'], claims: [claim('value', '1', 'ETH')] }),
+    full({ tx_hashes: [h], claims: [claim('status', 'success'), claim('value', '1', 'ETH')], token_claims: [token({ symbol: 'USDT', amount: '5' })] })
+  ]) {
+    const r = await tx.run(f)
+    assert.notEqual(verdict(r), 'yes', r.answer); assert.match(r.answer, /^Confirmed:/); assert.match(r.answer, /Sepolia testnet, not on Ethereum mainnet/); assert.match(r.answer, /test ETH/)
+    assert.equal(r.chain, 'sepolia'); assert.equal(r.status, 'confirmed'); assert.equal(r.block_number, 19000000)
+  }
+  const moves5 = await tx.run(full({ tx_hashes: [h], chains: ['sepolia'], claims: [claim('value', '1', 'ETH')], token_claims: [token({ symbol: 'USDT', amount: '5' })] }))
+  assert.match(moves5.answer, /value is 1 test ETH/i); assert.match(moves5.answer, /5 USDT/); assert.notEqual(verdict(moves5), 'yes')
+})
+test('a Sepolia node that gives the transaction but no receipt does not stop two others confirming', async () => {
+  world.patch[SEPOLIA[3]] = { gone: true }
+  const r = await ask(put('sepolia'), 'ethereum'); assert.equal(r.status, 'confirmed'); assert.doesNotMatch(r.source, /publicnode/); assert.match(r.source, / and /)
 })
 test('an unprotected transaction can be on several chains, whatever chain id a node adds', async () => {
   const h = put('ethereum', { type: '0x0', v: '0x1b' }), t = world.txs[`ethereum:${h}`]; world.txs[`bnb:${h}`] = { ...t, tx: { ...t.tx, chainId: '0x38' } }
@@ -161,6 +214,7 @@ test('an unprotected transaction can be on several chains, whatever chain id a n
   assert.equal((await ask(h, '56')).chain, 'bnb')
 })
 for (const [said, want] of [['eth', 'ethereum'], ['Ethereum mainnet', 'ethereum'], ['ETH-mainnet', 'ethereum'], ['1', 'ethereum'], ['matic', 'polygon'], ['Polygon PoS', 'polygon'], ['137', 'polygon'], ['0x89', 'polygon'], ['eip155:137', 'polygon'], ['chain id 137', 'polygon'], ['arbitrum one', 'arbitrum'], ['arbitrum-one', 'arbitrum'], ['42161', 'arbitrum'], ['Base', 'base'], ['OP Mainnet', 'optimism'], ['BSC', 'bnb'], ['Binance Smart Chain', 'bnb'], ['https://polygonscan.com', 'polygon'], ['https://etherscan.io', 'ethereum'],
+  ['Sepolia', 'sepolia'], ['sepolia', 'sepolia'], ['Sepolia testnet', 'sepolia'], ['Ethereum Sepolia', 'sepolia'], ['eth sepolia', 'sepolia'], ['11155111', 'sepolia'], ['0xaa36a7', 'sepolia'], ['eip155:11155111', 'sepolia'], ['chain id 11155111', 'sepolia'], ['https://sepolia.etherscan.io', 'sepolia'],
   ['Arbitrum Nova', 'Arbitrum Nova'], ['Polygon zkEVM', 'Polygon zkEVM'], ['Base Sepolia', 'Base Sepolia'], ['Ethereum Classic', 'Ethereum Classic'], ['opBNB', 'opBNB'], ['43114', 'Avalanche'], ['solana mainnet-beta', 'solana mainnet-beta'], ['unknown', null], ['EVM', null]
 ]) test(`chainOf: ${said}`, () => assert.equal(chainOf(said), want))
 
@@ -212,10 +266,10 @@ test('token transfers of every standard', () => {
 test('odd decimals and symbols', async () => {
   const token = i => '0x' + String(i).repeat(40), move = (i, n) => log(token(i), [TRANSFER, H(A), H(B)], word(n))
   world.tokens = { [token(1)]: { symbol: 'USDC', decimals: 6 }, [token(2)]: { raw: '0x' + Buffer.from('MKR').toString('hex').padEnd(64, '0'), decimals: 18 }, [token(3)]: { symbol: 'GUSD', decimals: 2 }, [token(4)]: { symbol: 'WHOLE', decimals: 0 }, [token(5)]: { symbol: 'NODEC' }, [token(6)]: { symbol: 'Visit http://x.y\nnow and claim', decimals: 24 } }
-  const r = await ask(put('ethereum', {}, { logs: [move(1, 1500000n), move(2, 10n ** 30n + 1n), move(3, 12345n), move(4, 7n), move(5, 99n), move(6, 1n)] }), 'eth')
+  const h = put('ethereum', {}, { logs: [move(1, 1500000n), move(2, 10n ** 30n + 1n), move(3, 12345n), move(4, 7n), move(5, 99n), move(6, 1n)] }), r = await ask(h, 'eth')
   assert.deepEqual(r.token_transfers.map(t => [t.amount, t.symbol]), [['1.5', 'USDC'], ['1000000000000.000000000000000001', 'MKR'], ['123.45', 'GUSD'], ['7', 'WHOLE'], ['99', 'NODEC'], ['0.000000000000000000000001', 'Visit http://x.ynow']])
   assert.equal(r.token_transfers[4].raw_units, true)
-  assert.match(r.answer, /Token transfers \(6\): 1\.5 USDC \(contract 0x1{40}\) from .*and 3 more/)
+  assert.match(r.answer, /It holds 6 token transfers\./); assert.match((await tx.run(full({ tx_hashes: [h], chains: ['eth'] }))).answer, /Token transfers \(6\): 1\.5 USDC \(contract 0x1{40}\) from .*and 3 more/)
 })
 
 for (const [said, want] of [['1.5', '1.5'], ['1,234.5', '1234.5'], ['1.234,5', '1234.5'], ['0,5', '0.5'], ['1,234', '1234'], ['1.234', '1.234'], ['0,500', '0.500'], ['.25', '0.25'], ['5 ETH', '5'], ['1e18', '1000000000000000000'], ['19 million', '19000000'], ['0x10', '16'], ['1 000 000', '1000000'], ['123456789012345678901', '123456789012345678901']]) test(`decimal: ${said}`, () => { const [d, p] = decimal(said); assert.equal(units(d, p), units(...(([a, b = '']) => [BigInt(a + b), b.length])(want.split('.')))) })
@@ -283,6 +337,12 @@ test('words that change a claim and are missing from the reading leave facts onl
   assert.equal(verdict(await go(h, 'only 2 confirmations?', { claims: [claim('confirmations', '2')] })), 'facts'); assert.equal(verdict(await go(h, 'exactly 2 confirmations?', { claims: [claim('confirmations', '2')] })), 'facts')
   assert.equal(verdict(await go(h, 'more than 0.5 ETH?', { claims: [claim('value', '0.5', 'ETH', 'more_than')] })), 'yes'); assert.equal(verdict(await go(h, 'more than 2 ETH?', { claims: [claim('value', '2', 'ETH', 'more_than')] })), 'no'); assert.equal(verdict(await go(h, 'more than 1 ETH?', { claims: [claim('value', '1', 'ETH')] })), 'facts')
   assert.equal(verdict(await go(h, 'before 2023-11-14?', { claims: [claim('timestamp', '2023-11-14')] })), 'facts'); assert.equal(verdict(await go(plainly({ value: hex(2134n * 10n ** 15n) }), 'exactly 2.1 ETH', { claims: [claim('value', '2.1', 'ETH')] })), 'facts')
+})
+test('a hash sent as a field gets the status in the word of its field first, then block, sender, recipient and value', async () => {
+  const r = await ask(put('ethereum'), 'eth'); assert.match(r.answer, new RegExp(`^Confirmed: the transaction succeeded on Ethereum in block 19000000 at [^,]+ UTC, from ${A} to ${B}, value 1 ETH\\.`)); assert.doesNotMatch(r.answer, /Fee|gas|confirmations/)
+  assert.match((await ask(put('ethereum', {}, { status: '0x0' }), 'eth')).answer, /^Reverted: the transaction failed on Ethereum in block 19000000 .*value 1 ETH \(not moved\)\./)
+  assert.match((await ask(put('ethereum', { blockNumber: null }), 'eth')).answer, /^Pending: the transaction is not in a block yet on Ethereum, from /)
+  const many = await ask(put('ethereum', {}, { logs: [log(T, [TRANSFER, H(A), H(B)], word(5)), log(T, [TRANSFER, H(B), H(A)], word(6))] }), 'eth'); assert.match(many.answer, /It holds 2 token transfers\./); assert.equal(many.token_transfers.length, 2)
 })
 test('an arrival on another chain is not denied', async () => {
   const h = called({}, { logs: moves([USDC, 1500000000n]) }), usdc = token({ symbol: 'USDC', amount: '1500' })
@@ -361,9 +421,9 @@ test('twice, each, refunds, burns, swaps and denied transfers leave facts only',
   assert.equal(verdict(await said(h, usdt, { words: '是不是 转了' })), 'yes')
 })
 test('a node that refuses is left aside at once, without waiting', async () => {
-  const each = ['ethereum-public.nodies.app', 'api.blockvectra.com', 'arb1.arbitrum.io', 'base-public.nodies.app', 'mainnet.optimism.io', 'bsc-dataseed.bnbchain.org'], { away, doubt, confirm, first } = pace
+  const each = ['ethereum-public.nodies.app', 'api.blockvectra.com', 'arb1.arbitrum.io', 'base-public.nodies.app', 'mainnet.optimism.io', 'bsc-dataseed.bnbchain.org'], { away, busy, doubt, confirm, first } = pace
   try {
-    Object.assign(pace, { away: 60000, doubt: 5000, confirm: 5000, first: 9000 }); let n = 700
+    Object.assign(pace, { away: 60000, busy: 60000, doubt: 5000, confirm: 5000, first: 9000 }); let n = 700
     for (const code of ['http401', 'http403', 'http429']) {
       reset(); for (const h of each) world.faulty[h] = code
       const t = performance.now(), r = await ask(H(++n)); assert.equal(r.status, 'not_found', r.answer); assert.doesNotMatch(r.answer, /could not be checked/); assert.ok(performance.now() - t < 1500, 'no wait')
@@ -371,7 +431,7 @@ test('a node that refuses is left aside at once, without waiting', async () => {
       for (const h of each) assert.ok(world.requests[h] <= 1, h + ' ' + world.requests[h]); pace.leave()
     }
     reset(); world.faulty['ethereum-public.nodies.app'] = 'http403'; await ask(H(++n), 'eth'); world.faulty = {}; pace.leave(); await ask(H(++n), 'eth'); assert.ok(world.requests['ethereum-public.nodies.app'] > 1, 'asked again later')
-  } finally { Object.assign(pace, { away, doubt, confirm, first }); pace.leave() }
+  } finally { Object.assign(pace, { away, busy, doubt, confirm, first }); pace.leave() }
 })
 test('a node with few calls a minute is not asked while three others answer', async () => {
   // The next node is also asked after `next` ms; here that must not come before the replies.
@@ -450,9 +510,9 @@ test('one caller cannot use up the nodes with unknown hashes', async () => {
   try {
     for (let i = 0; i < 20; i++) assert.equal((await go(H(n + i), 'x')).status, 'not_found')
     ahead += 12000; assert.equal((await go(H(n), 'x')).status, 'not_found', 'one asked before keeps its place')
-    const [r, few] = await spent(() => go(H(n + 30), 'x')); assert.equal(r.status, 'cannot_determine'); assert.match(r.answer, /^Too many unknown transaction hashes were asked just now, so this one was not searched for in full\. Try again in a minute, or name the chain\.$/); assert.ok(few <= 12, few + ' requests')
+    const [r, few] = await spent(() => go(H(n + 30), 'x')); assert.equal(r.status, 'cannot_determine'); assert.match(r.answer, /^Too many unknown transaction hashes were asked just now, so this one was not searched for in full\. Try again in a minute, or name the chain\.$/); assert.ok(few <= 14, few + ' requests')
     for (const chain of ['ethereum', 'polygon', 'bnb']) { const known = await go(put(chain), 'x'); assert.equal(known.status, 'confirmed'); assert.match(known.source, / and /) }
-    const near = await go(H(n + 31), 'x', ['ethereum']); assert.equal(near.status, 'not_found', 'a chain is named'); assert.match(near.answer, /found on Ethereum: at least .* The other chains were not searched in full, as too many unknown transaction hashes were asked just now\./); assert.equal((await go(H(n + 32), 'y')).status, 'not_found', 'another caller')
+    const near = await go(H(n + 31), 'x', ['ethereum']); assert.equal(near.status, 'cannot_determine', 'a chain is named, Sepolia was held back'); assert.match(near.answer, /found on Ethereum: at least .* The other chains were not searched in full, as too many unknown transaction hashes were asked just now\./); assert.match(near.answer, /Sepolia could not be checked just now/); assert.equal((await go(H(n + 32), 'y')).status, 'not_found', 'another caller')
     ahead += 61000; assert.equal((await go(H(n + 33), 'x')).status, 'not_found', 'a minute later')
     for (let i = 0; i < 25; i++) assert.equal((await tx.run(full({ tx_hashes: [H(n + 100 + i)] }))).status, 'not_found', 'no caller given')
     for (let i = 0; i < 25; i++) { await go(put('ethereum'), 'z'); await go(put('ethereum'), 'z', ['ethereum']); await go(H(n + 200), 'z') } assert.equal((await go(H(n + 300), 'z')).status, 'not_found', 'only different unknown hashes count')
@@ -587,7 +647,7 @@ test('forty lookups at once from one address are all answered', async () => {
 })
 test('a hash that no chain knows is not_found; an unread chain leaves it open', async () => {
   const none = await ask(H(9)); assert.deepEqual([none.status, none.tx_hash, none.from, none.block_number, none.value_eth], ['not_found', H(9), null, null, null])
-  assert.match(none.answer, new RegExp(`^No transaction ${H(9)} was found on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet, BNB Smart Chain: at least two nodes`)); assert.match(none.source, /matic\.rpc\.sentio\.xyz/)
+  assert.match(none.answer, new RegExp(`^Not found: no transaction ${H(9)} was found on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet, BNB Smart Chain, Sepolia: at least two nodes`)); assert.match(none.source, /matic\.rpc\.sentio\.xyz/)
   const named = await ask(H(10), 'polygon'); assert.equal(named.status, 'not_found'); assert.match(named.answer, /found on Polygon PoS, Ethereum/)
   for (const n of ['bsc-dataseed.bnbchain.org', 'bsc.nodereal.io', 'bsc.rpc.sentio.xyz']) world.faulty[n] = 'down'
   const open = await ask(H(11), 'polygon'); assert.equal(open.status, 'cannot_determine'); assert.match(open.answer, /BNB Smart Chain could not be checked/)

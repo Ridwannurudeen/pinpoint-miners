@@ -48,7 +48,7 @@ curl -s https://miners.gudman.xyz/cve -H 'content-type: application/json' -d '{"
 | Unseen questions, first try, 26 December 2026 | **7 of 9 right (with hashprice and onchain: 25 of 30, previous version 13 of 30)** |
 | Previous version, an earlier test the same day | 14 right, 2 partly right, 2 wrong of 18 other questions |
 | Telegraph's own validation | Approved, 4 of 4, on 24 December |
-| Telegraph score, read on 26 December | 1 in epoch 283, rank 17. From 1 to 1 over 14 scored epochs. Scores change every epoch |
+| Telegraph score, read on 30 December | 1 in epoch 310, rank 17. From 1 to 1 over 36 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. Faults corrected after the new test were checked on the same questions, so only the first try is given here.

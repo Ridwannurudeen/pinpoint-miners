@@ -1,0 +1,89 @@
+version: "1"
+kind: miner
+slug: pinpoint-macro
+protocol: generic
+name: Pinpoint Macro Indicator
+description: >-
+  Annual economic indicators of a country in percent from the World Bank Open Data API: unemployment rate (the
+  intent's indicator, SL.UEM.TOTL.ZS), female and male unemployment rates, youth unemployment rate and its female
+  and male series, inflation (CPI), GDP deflator inflation, GDP growth, GDP per capita growth, population growth
+  and interest rates. Each wording maps to exactly one series: a year inside the wording ("2015 unemployment rate")
+  stays the total unemployment rate and never becomes youth unemployment; female, male and per-capita wordings are
+  covered only by their own series, and central-bank policy rates and other gender-specific or per-capita figures
+  are refused as cannot_determine instead of returning a different indicator. Country names resolve including common
+  nicknames, demonyms and adjectives (aussie, British, the States, Kiwi and the like). A year may be named, or the
+  latest year with a value is used and named in the answer. Every figure carries the country, the World Bank
+  indicator code, the period and the source's update date. Free-text questions over 20,000 characters are refused.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /macro
+    external_path: /macro
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns rate_pct, the indicator value in percent, for a country and year from World Bank data, with the
+      country, indicator code, period and update date. Without a year the newest year with a value is used.
+    intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
+    params:
+      body:
+        required:
+          - name: indicator
+            type: string
+            intents: ["*"]
+            description: "The indicator, for example unemployment rate (the intent's indicator, World Bank SL.UEM.TOTL.ZS). Also female/male unemployment, youth unemployment, inflation, CPI, GDP growth, GDP per capita growth, population growth and interest rates are accepted; policy rates and other gender-specific or per-capita figures are refused."
+          - name: country
+            type: string
+            intents: ["*"]
+            description: "Country name or ISO code, for example United States, USA, UK or Germany."
+        optional:
+          - name: year
+            type: integer
+            intents: ["*"]
+            description: "Year from 1960 to 2100; omit it for the latest year with a value."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Free-text question; read into indicator, country and year by a language model when the fields are not sent."
+input_schema:
+  type: object
+  required: [indicator, country]
+  properties:
+    indicator: { type: string }
+    country: { type: string }
+    year: { type: integer, minimum: 1960, maximum: 2100 }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    rate_pct: { type: number, description: "Indicator value in percent, whole percent units" }
+    country: { type: string, description: "Country name as the World Bank words it" }
+    country_code: { type: string, description: "ISO 3166-1 alpha-3 code used with the World Bank API" }
+    indicator: { type: string, description: "World Bank indicator name" }
+    indicator_code: { type: string, description: "World Bank indicator code, for example SL.UEM.TOTL.ZS" }
+    year: { type: integer, description: "The period the value is for" }
+    updated: { type: string, description: "Date the World Bank last updated the data, YYYY-MM-DD" }
+intent_mapping:
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /macro
+    input:
+      indicator: { from: indicator }
+      country: { from: country }
+      year: { from: year }
+    output:
+      rate_pct: { path: rate_pct, unit: percent }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - MACRO_ECONOMIC_INDICATOR_GENERAL

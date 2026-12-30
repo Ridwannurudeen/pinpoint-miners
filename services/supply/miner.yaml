@@ -1,0 +1,109 @@
+version: "1"
+kind: miner
+slug: pinpoint-supply
+protocol: generic
+name: Pinpoint Token Supply
+description: >-
+  Reads an ERC-20 token's total supply by totalSupply() contract call at one stated block, with the balances held at the
+  zero and 0x...dEaD burn addresses, over keyless JSON-RPC on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet,
+  BNB Smart Chain, Avalanche C-Chain and HyperEVM from PublicNode and BlockVectra (two providers that must agree), and
+  on Linea, Scroll, Mantle, Gnosis, Celo, Sonic, Berachain, Unichain and Cronos from PublicNode alone (the widely used
+  chains it serves keyless; no second allowed keyless provider was found, so confirmed_by is 1 and the figure is not
+  cross-checked). PublicNode and BlockVectra terms allow automated production use. An SPL token's total supply on
+  Solana is read from the mint account itself (getAccountInfo with jsonParsed) on PublicNode and BlockVectra, by mint
+  address or by a documented ticker such as JUP, USDC, USDT, BONK, RAY, PYTH, JTO, WIF or W; the Solana public RPC is
+  used only as a clearly marked, not-confirmed fallback when both cannot be read. Symbols (including names written with
+  a ticker in brackets, such as "Shiba Inu (SHIB)") resolve through a fixed, documented list of contracts and mints;
+  any ERC-20 token may be read by contract address and any SPL token by mint address. For a contract address and a
+  named EVM chain, the named chain is searched first: a listed contract there is read from that chain's list, and an
+  address not listed there (even one documented on another chain, such as WETH on OP Mainnet) is read on the named
+  chain itself. A ticker outside the built-in list on a stated EVM chain is resolved through CoinGecko's public coin
+  list matched on the symbol only (never the name); the contract's on-chain symbol() must equal the ticker; every
+  CoinGecko id that lists the same contract address is kept together with that address. If several contracts share
+  the ticker, one leads only when it is ranked and every rival is also ranked at least 5 times worse (an unranked
+  rival is not a loss); otherwise the reply is ambiguous, lists the addresses and asks for the contract address. The
+  in-flight CoinGecko list request is shared by concurrent lookups, and a failed list request is not retried for 30
+  seconds. A token name containing a chain word ("Wrapped Bitcoin", "Binance USD", "Polygon") is not read as the
+  chain when a chain is also named. Native coins are covered too, each with the kind of figure said in the answer:
+  Bitcoin and Litecoin issued supply from block height and the subsidy schedule (Bitcoin height from PublicNode and
+  BlockVectra Bitcoin JSON-RPC; Litecoin height from litecoinspace.org and Blockchair); a stated block is honoured
+  for Bitcoin and Litecoin and their schedule is evaluated at that height (a block above the tip is refused), and a
+  stated block is refused for every other native coin; Dogecoin from the keyless Dogechain explorer API; SOL read
+  on-chain from the Solana mainnet public RPC (the only keyless getSupply source, its terms are stated as not
+  confirmed) and XRP from two XRP Ledger clusters run by InFTF; Cardano from Koios epoch totals; BNB and other large
+  native coins from the keyless CoinGecko aggregator, with timeouts and fallbacks. Stated supply figures and yes/no
+  questions are judged in code, with Yes or No first. Circulating supply is not an on-chain figure and the answer
+  says it cannot be determined. Free-text questions over 20,000 characters are refused. Providers with personal-use,
+  deprecated or restrictive terms, and CoinPaprika, were removed.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /supply
+    external_path: /supply
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns total_supply, the token or native coin supply in whole tokens (decimals applied) at a stated block or the
+      latest block (or chain tip / epoch / validated ledger for native coins), with the symbol, contract, chain, block,
+      raw supply and burn-address balances. Send a symbol from the fixed list (for example USDC, USDC on Polygon, ARB),
+      an unlisted ticker with its EVM chain (resolved through CoinGecko and confirmed by on-chain symbol(), asking for
+      the contract address when two contracts share the ticker), a contract address with its chain (read on the named
+      chain), or a native coin (for example Bitcoin, Litecoin, Dogecoin, Solana, XRP, BNB, Cardano). A stated block is
+      evaluated for Bitcoin and Litecoin and refused for other native coins.
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol or name from the fixed list, an unlisted ticker with its EVM chain, a contract or mint address with its chain (read on the named chain), or a native coin: for example USDC, USDC on Base, USDC on Optimism, OP, CAKE on BNB Smart Chain, JOE on Avalanche C-Chain, PENDLE on Arbitrum, JUP on Solana, a Solana SPL mint address such as JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN, SHIB, Shiba Inu (SHIB), Wrapped Bitcoin (WBTC) on Ethereum, ARB, Bitcoin, BTC, Litecoin, Dogecoin, DOGE, Solana, XRP, BNB, Cardano, 0x4200000000000000000000000000000000000006 on optimism, or 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 on ethereum."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Free-text question; read into token, chain, block and other fields by a language model when the token field is not sent."
+input_schema:
+  type: object
+  required: [token]
+  properties:
+    token: { type: string }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    total_supply: { type: number, description: "On-chain total supply in whole tokens (decimals applied)" }
+    symbol: { type: string }
+    name: { type: string }
+    decimals: { type: integer }
+    chain: { type: string, description: "ethereum, polygon, arbitrum, base, optimism, bnb, avalanche, hyperevm, linea, scroll, mantle, gnosis, celo, sonic, berachain, unichain, cronos, solana, bitcoin, litecoin, dogecoin, xrp, cardano (or another covered native chain)" }
+    contract: { type: string, description: "Token contract address (ERC-20) or mint address (SPL); null for native coins" }
+    block: { type: integer, description: "Block (or Solana slot, ledger, epoch) the figures are read at; for Bitcoin and Litecoin a stated block is evaluated with the subsidy schedule; null if not a block-based figure" }
+    block_time: { type: string, description: "Time of that block, ISO 8601 UTC" }
+    total_supply_raw: { type: string, description: "Raw integer supply in base units (totalSupply() for an ERC-20, satoshis/lamports/drops/koinu etc. for native coins)" }
+    burn_balances: { type: array, description: "Balances at the zero address and 0x000000000000000000000000000000000000dEaD, each {address, balance, raw}" }
+    burned_total: { type: number }
+    burned_share_percent: { type: number }
+    confirmed_by: { type: integer, description: "Number of JSON-RPC providers that confirmed the figures" }
+intent_mapping:
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: /supply
+    input:
+      token: { from: token }
+    output:
+      total_supply: { path: total_supply, unit: whole tokens }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL

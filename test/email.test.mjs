@@ -41,6 +41,20 @@ test('strong protection, every field present', async () => {
   for (const f of fields) assert.ok(Object.hasOwn(r, f), f)
   assert.match(r.answer, /^Yes, the MX lookup .* succeeded \(NOERROR\)/); assert.match(r.answer, /needs a selector/)
 })
+test('other TXT records of a domain are counted, not listed, in the answer', async () => {
+  const proofs = [...Array(12).keys()].map(i => `site-verification=${'k'.repeat(40)}${i}`); domain(['v=spf1 mx -all', ...proofs], REJECT)
+  const r = await check({ record_type: 'TXT' }); assert.match(r.answer, /^Yes, the TXT lookup of \S+ succeeded \(NOERROR\) with 13 TXT records\. \S+ has strong protection/); assert.doesNotMatch(r.answer, /site-verification/); assert.equal(r.records.length, 13)
+  assert.equal(r.answer.match(/v=spf1/g).length, 1)
+  const one = await check({ domain: `_dmarc.${D}`, record_type: 'TXT' }); assert.match(one.answer, /with 1 TXT record: "v=DMARC1; p=reject/)
+})
+test('a DMARC request quotes the DMARC record first', async () => {
+  domain('v=spf1 -all', REJECT); const r = await check({ record_type: 'DMARC' })
+  assert.match(r.answer, /^Yes, the DMARC record that applies to \S+ is "v=DMARC1; p=reject/); assert.equal(r.answer.match(/v=DMARC1/g).length, 1)
+})
+test('the verdicts come before the lists of records', async () => {
+  domain('v=spf1 mx -all', REJECT); const keys = Object.keys(await check()), at = k => keys.indexOf(k)
+  assert.deepEqual(keys.slice(0, 3), ['status', 'answer', 'lookup_ok']); for (const k of ['spf', 'spf_valid', 'dmarc', 'dmarc_policy', 'protection']) assert.ok(at(k) < at('mx') && at(k) < at('records'), k)
+})
 test('includes, a redirect and nested lookups are all counted', async () => {
   domain('v=spf1 include:a.@ redirect=r.@'.replaceAll('@', D), REJECT, { 'a.@ TXT': ['v=spf1 a mx ip4:192.0.2.0/24 -all'], 'a.@ A': ['192.0.2.1'], 'a.@ MX': ['1 a.@'], 'r.@ TXT': ['v=spf1 exists:%{i}.x.example ~all'] })
   const r = await check(); assert.deepEqual([r.spf_lookups, r.spf_valid, r.protection], [5, true, 'strong']); assert.match(r.answer, /ends in ~all/)

@@ -1,10 +1,10 @@
 # Pilot answer contract (v2)
 
-Fourteen services are live; six are registered with Telegraph (`/invoice`, `/regression`, `/sanctions`, `/onchain`, `/cve`, `/hashprice`). This page describes what they returned on 26 December 2026.
+Nineteen services are live, and all are registered with Telegraph under 21 ids: `/fx` has three, one for each currency. This page describes what they returned on 26 December 2026, and what the five newest (`/patch`, `/temperature`, `/macro`, `/registry`, `/supply`) returned on 30 December 2026.
 
-Every pilot is `POST /<pilot>` with JSON `{"query": "<free-form question>"}`. A question that was read always gets HTTP 200 JSON, whatever its `status`. Other codes: 400 for a body that is not JSON or a field over 500 characters (documents and the CVE list of `/triage` may be longer), 404 for an unknown path, 401 for a missing or wrong key if `MINER_KEY` is set (it is off on the live server), 413 over 60,000 characters, 429 when the day's model spending (`DAILY_USD`, default $1, counted since the last restart) or one caller's 2,000 model-read questions are used up. The limit counts per server process: the six registered services share one, the eight newer ones another.
+Every pilot is `POST /<pilot>` with JSON `{"query": "<free-form question>"}`. A question that was read always gets HTTP 200 JSON, whatever its `status`. Other codes: 400 for a body that is not JSON or a field over 500 characters (documents and the CVE list of `/triage` may be longer), 404 for an unknown path, 401 for a missing or wrong key if `MINER_KEY` is set (it is off on the live server), 413 over 60,000 characters, 429 when the day's model spending (`DAILY_USD`, default $1, counted since the last restart) or one caller's 2,000 model-read questions are used up. The limit counts per server process. The first six services run in one process and the next eight in another; we have not checked which of the two serves the five newest.
 
-Twelve pilots also take their fields directly, which needs no model and has no daily limit:
+Seventeen pilots also take their fields directly, which needs no model and has no daily limit:
 
 | Path | Fields |
 |---|---|
@@ -20,8 +20,13 @@ Twelve pilots also take their fields directly, which needs no model and has no d
 | `/fx` | `currency` |
 | `/convert` | `from_currency`, `to_currency`, `amount` |
 | `/price` | `symbol` |
+| `/patch` | `patch` (a GitHub commit, pull request or workflow run address, or `owner/repo`) |
+| `/temperature` | `location` (a place, an airport name or code, or `latitude,longitude`) |
+| `/macro` | `country`, `indicator`, `year` |
+| `/registry` | `company`, `jurisdiction` |
+| `/supply` | `token`, `chain`, `block` |
 
-If `query` is sent along with the fields, `/hashprice`, `/dns`, `/email`, `/tx`, `/triage`, `/cert` and `/price` read the question first and fall back on the fields, also when the daily limit is reached. The other five use the fields and do not read the question.
+If `query` is sent along with the fields, `/hashprice`, `/dns`, `/email`, `/tx`, `/triage`, `/cert`, `/price` and `/patch` read the question first and fall back on the fields, also when the daily limit is reached. The other nine use the fields and do not read the question.
 
 `/invoice` also accepts the documents as `invoice` and `ledger`, and `/regression` as `change`, with or without `query`; a model still reads them.
 
@@ -48,6 +53,11 @@ When status is not `answered`, all result fields are null and nothing is guessed
 | `/cert` | `certificate_valid` (trusted chain, right name, inside its dates, not known to be revoked); `host`; `port`; `subject`; `issuer`; `valid_from`; `valid_to`; `days_left`; `hostname_matches`; `chain_trusted`; `revocation` (`good`, `revoked` or `not_checked`); `reason` (`ok`, `expired`, `not_yet_valid`, `name_mismatch`, `self_signed`, `untrusted_chain`, `incomplete_chain` or `revoked`); `protocol`. No such host or no connection is `cannot_determine` |
 | `/fx` | `rate` (how many of `currency` one US dollar buys); `currency`; `base` (`USD`); `inverse_rate`; `rate_type` (says whether the rate is live, the latest or a daily reference rate); `rate_date` |
 | `/convert` | `converted_amount`; `amount` (1 if none is given, and `answer` says so); `from_currency`; `to_currency`; `rate`; `rate_date`; `rate_type`. A name that fits several currencies, or a withdrawn one, is `cannot_determine` |
-| `/price` | `price_usd`; `symbol`; `name`; `venues` (list of `{venue, pair, price, time}`, at least two); `spread_percent` (highest against lowest). Venues more than 2 percent apart, a single venue or an ambiguous ticker is `cannot_determine` |
+| `/price` | `price_usd`; `symbol`; `name`; `venues` (list of `{venue, pair, usd, time}`, at least two); `spread_percent` (highest against lowest). Venues more than 2 percent apart, a single venue or an ambiguous ticker is `cannot_determine` |
+| `/patch` | `conclusion` (`success`, `failure`, `cancelled`, `skipped`, `neutral`, `timed_out` or `pending`); `passed` (bool); `commit` (the commit judged); `pipeline` (the address of the run, pull request or commit). For a named commit, pull request, workflow run or repository head, the check-runs and commit statuses are read from GitHub, and the worst result decides; a merged pull request is judged on the checks of its head commit. A claim in the question is never taken as a result. Without a public GitHub target, a diff alone is reviewed by a language model, and test or build results stated in the question are compared by code. When GitHub cannot be read or its limit is reached, the answer says so and `conclusion` is null |
+| `/temperature` | `temperature_c` (degrees Celsius; always the leading figure); `temperature_kind` (`model_estimate` for a city, `station_observation` for an airport); `model_temperature_c`, `model_temperature_kind`, `model_latitude`, `model_longitude`, `model_at`, `model_updated_at` (the MET Norway model figure; null for an airport); `station`, `station_name`, `station_temperature_c`, `station_temperature_kind`, `station_distance_km`, `observed_at` (the airport station and its latest report); `place` (the place that was taken, when a name fits several the answer names the others) |
+| `/macro` | `rate_pct` (percent); `country`; `country_code`; `indicator` (the World Bank series name); `indicator_code`; `year` (the year of the figure; the latest with a value if none was asked); `updated` (the date the World Bank last updated the series) |
+| `/registry` | `legal_name`; `registration_id` (the LEI); `lei`; `active` (true only when GLEIF's entity status is ACTIVE); `entity_status`; `registration_status` (the LEI's own status, for example ISSUED or LAPSED); `jurisdiction`; `registered_address`; `headquarters_address`; `incorporated`; `registered_as` (the number in the company register); `registry_authority`; `registry_authority_id`; `alternative_names`; `candidates` (the companies that fit a name, with LEI and status, when it is not unique, else null) |
+| `/supply` | `total_supply` (whole units, decimals applied); `symbol`; `name`; `decimals`; `chain`; `contract` (or the mint on Solana); `block` and `block_time` (the block read; for Bitcoin and Litecoin the height the schedule was worked out at); `total_supply_raw` (decimal string); `burn_balances` (list of `{address, balance, raw}` for the zero address and 0x...dEaD); `burned_total`; `burned_share_percent`; `confirmed_by` (how many providers gave the same figure; 1 on chains with a single provider and for native coins read from one source). The answer says what kind of figure it is: read from the chain, worked out from the issuance schedule, or reported by a market-data aggregator. Circulating supply is `cannot_determine` |
 
 Facts that count as unavailable: private systems the question does not include the contents of, future blocks, chains or lists outside the table.

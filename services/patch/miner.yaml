@@ -1,0 +1,95 @@
+version: "1"
+kind: miner
+slug: pinpoint-patch
+protocol: generic
+name: Pinpoint Patch Check
+description: >-
+  Verifies a code patch or CI claim against public GitHub facts or material supplied in the question. A named commit,
+  pull request, workflow run or repository head is looked up through the unauthenticated GitHub REST API (no key,
+  60 requests an hour per address; when rate-limited it says so and gives no verdict): workflow run conclusion,
+  merged state, check-runs and commit statuses (the separate Status API at /commits/{sha}/status is read too, so a
+  failing commit status is never reported as success). The in-memory cache is bounded: check-run and status entries
+  keep only the fields used (name, status, conclusion, dates, app slug), every reply is capped at 2 MiB, at most
+  200 entries are kept and expired entries are evicted. For a merged pull request the verdict rests on the head
+  commit's checks; check-runs on the merge commit recorded long after the merge are named and never silently
+  decisive. A bare "owner/repo" in the patch field or the question means that repository's default branch head.
+  Casual repository wording ("that vite repo") resolves only when unambiguous: through a built-in well-known
+  owner/repo table, or one GitHub repository search request with a clear exact-name top match (said in the answer);
+  otherwise the answer asks for owner/repo. A claim in the question ("this run succeeded, right?", "PR #N failed its
+  checks") is never taken as a supplied test result; yes/no claims are answered Yes or No first. Pasted diffs and
+  explicitly supplied test, build or CI results are still compared by code (worst result decides), and a diff alone
+  is reviewed by a language model against itself. Requests over 50,000 characters are refused, and nothing is ever
+  executed or fetched for running.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+limitations:
+  - code: MAX_PARAM_SIZE
+    message: query can be at most 50000 characters
+    param: query
+    property: length
+    value_num: 50000
+    operator: lte
+endpoints:
+  - path: /patch
+    external_path: /patch
+    method: POST
+    content_type: application/json
+    description: >-
+      Judges a patch (a diff), any test, build or CI results that come with it, or a named public GitHub commit, pull
+      request, workflow run or repository head (read live from api.github.com without a key, including both check-runs
+      and commit statuses; nothing is executed). Send the whole request as query (at most 50,000 characters). Returns
+      conclusion (success, failure, cancelled, skipped, neutral, timed_out or pending), passed, commit and pipeline.
+    intents: [CODE_PATCH_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: >-
+              The patch request copied word for word: the repository (owner/repo, a GitHub link, or casual wording such as
+              "that vite repo"), commit, pull request or CI run, the diff, and every test or build result stated. A bare
+              owner/repo means its default branch head. Do not shorten or summarise anything.
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query:
+      type: string
+      minLength: 1
+      maxLength: 50000
+      description: The complete request with its diff and results, word for word.
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    conclusion: { type: string, enum: [success, failure, cancelled, skipped, neutral, timed_out, pending] }
+    passed: { type: boolean }
+    commit: { type: string }
+    pipeline: { type: string }
+intent_mapping:
+  CODE_PATCH_VERIFY_GENERAL:
+    endpoint: /patch
+    input:
+      query:
+        from: patch
+        how: "Copy the user's complete request word for word: the repository, commit, pull request or CI run named, the diff, and every test or build result. Do not shorten it."
+    output:
+      conclusion: { path: conclusion }
+      passed: { path: passed }
+      commit: { path: commit }
+      pipeline: { path: pipeline }
+semantics:
+  signal_mapping:
+    label_field: conclusion
+    reason_field: answer
+  supported_intents:
+    - CODE_PATCH_VERIFY_GENERAL

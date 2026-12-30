@@ -2,7 +2,7 @@
 
 Gives the mid-market rate between the US dollar and the Canadian dollar, both ways round, and says when the rate is from and whether it is live.
 
-`POST https://miners.gudman.xyz/fx` | **Live, not registered as a Miner yet** | Intent `FX_NOW_CAD` | Telegraph testnet
+`POST https://miners.gudman.xyz/fx` | Miner [7347](https://devnode.telegraphprotocol.com/api/miners/7347) | Intent `FX_NOW_CAD` | Telegraph testnet
 
 ## Try it
 
@@ -49,8 +49,8 @@ curl -s https://miners.gudman.xyz/fx -H 'content-type: application/json' -d '{"c
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 10 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 8 of 10 and 1 of 2 on the second set. A third set was unseen when the service first met it: 10 of 10 and 3 of 3 |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved on liveness only, on 27 December: Telegraph asked 1 question and checked only that the service replied (basis liveness_only), 1 of 1 |
+| Telegraph score, read on 30 December | None yet |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -74,8 +74,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code reads a Chainlink market feed on Polygon, for which two public nodes must report the same figure, and compares it with daily rates. If the sources are more than 3% apart, it gives no figure. No model is involved when `currency` is sent. The [euro](../fx-eur/README.md), [krona](../fx-sek/README.md) and [Canadian dollar](../fx-cad/README.md) rates and [currency conversion](../convert/README.md) share one engine.
 
 - Source: [src/fx.mjs](../../src/fx.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `e955d8fa7f5040dfa5f04a49e5270f1381e7dd97140511f731aa5bd5bfb6748f`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs fx-cad`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `e955d8fa7f5040dfa5f04a49e5270f1381e7dd97140511f731aa5bd5bfb6748f`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs fx-cad`
 
 ## Data sources
 

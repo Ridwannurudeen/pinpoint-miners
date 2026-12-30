@@ -2,7 +2,7 @@
 
 Looks up a DNS record at a public resolver and at the domain's own name servers, and says whether they agree. It tells a name that does not exist from a name without that record and from a lookup that failed.
 
-`POST https://miners.gudman.xyz/dns` | **Live, not registered as a Miner yet** | Intent `DNS_RECORD_LOOKUP_GENERAL` | Telegraph testnet
+`POST https://miners.gudman.xyz/dns` | Miner [7340](https://devnode.telegraphprotocol.com/api/miners/7340) | Intent `DNS_RECORD_LOOKUP_GENERAL` | Telegraph testnet
 
 ## Try it
 
@@ -54,8 +54,8 @@ curl -s https://miners.gudman.xyz/dns -H 'content-type: application/json' -d '{"
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 10 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 9 of 10 and 2 of 2 on the second set |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 4 of 4, on 28 December |
+| Telegraph score, read on 30 December | 0 in epoch 310, rank 32. From 0 to 1 over 13 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -78,8 +78,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code asks Cloudflare's public resolver and, starting at the DNS root, the domain's own name servers, and compares the replies. `confirmed_by` says how many of the two agree. No model is involved when `name` and `record_type` are sent.
 
 - Source: [src/dns.mjs](../../src/dns.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `17c3e3343f39d1f98e939f4dbb789f6239cf9e50614fe60c39a93498e1dded4f`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs dns`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `17c3e3343f39d1f98e939f4dbb789f6239cf9e50614fe60c39a93498e1dded4f`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs dns`
 
 ## Data sources
 

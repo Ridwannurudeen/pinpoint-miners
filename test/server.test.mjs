@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { server } from '../src/server.mjs'
-import { question } from '../src/direct.mjs'
+import { question, direct } from '../src/direct.mjs'
 import { count } from '../src/reader.mjs'
 
 let port
@@ -24,6 +24,16 @@ test('the right key is answered, and unknown paths and bad bodies are not', asyn
   assert.equal((await post('/nothing', key)).status, 404)
   assert.equal((await post('/cve', key, '{')).status, 400)
   assert.equal((await post('/cve', key, 'x'.repeat(60001))).status, 413)
+})
+test('item 14: a direct() parser that throws is caught and answered as JSON 500, not left unhandled', async () => {
+  const key = { 'x-api-key': 'test-key' }, original = direct.cve
+  direct.cve = () => { throw new TypeError('boom') }
+  try {
+    const res = await post('/cve', key, '{"cve_id":"CVE-1"}')
+    assert.equal(res.status, 500)
+    assert.deepEqual(await res.json(), { error: 'internal error' })
+  } finally { direct.cve = original }
+  assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200)
 })
 test('a caller that hangs up halfway does not stop the server', async () => {
   const s = net.connect(port, '127.0.0.1')

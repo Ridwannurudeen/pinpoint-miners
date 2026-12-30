@@ -1,0 +1,90 @@
+version: "1"
+kind: miner
+slug: pinpoint-registry
+protocol: generic
+name: Pinpoint Corporate Registry (GLEIF)
+description: >-
+  Looks up a company's registration in the GLEIF LEI records: legal name, LEI and registry number, active status,
+  jurisdiction, registered address and incorporation date. active comes from the entity's own GLEIF status (true only
+  when the entity status is ACTIVE); the LEI registration status (ISSUED, LAPSED, RETIRED and so on) is reported
+  separately in the answer and as registration_status. Answers by LEI or registry number first, then by legal name
+  within the jurisdiction given. Only an exact legal-name match is answered: a name that fits several companies
+  returns every candidate with its LEI and status, and a single non-exact (fuzzy) hit is cannot_determine with that
+  candidate listed, never returned as the company. GLEIF records do not hold directors or owners, and the answer
+  says so. Free-text questions over 20,000 characters are refused.
+base_url: https://miners.gudman.xyz
+auth:
+  type: none
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error
+endpoints:
+  - path: /registry
+    external_path: /registry
+    method: POST
+    content_type: application/json
+    description: >-
+      Returns legal_name, registration_id (the LEI), active (from the entity status), entity_status,
+      registration_status (the LEI registration status, reported separately), jurisdiction, registered_address and
+      incorporated for a company from GLEIF, with every candidate listed when a name fits several companies or one
+      non-exact record closely matches the name.
+    intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL]
+    params:
+      body:
+        required:
+          - name: company
+            type: string
+            intents: ["*"]
+            description: "Company name or registry identifier: an LEI (20 characters), a registry number such as 00445790 or HRB 6684, or a legal name such as Tesco PLC."
+          - name: jurisdiction
+            type: string
+            intents: ["*"]
+            description: "Country or jurisdiction of registration: a country name, ISO code, US state or GLEIF code, for example United Kingdom, GB, US, Delaware, US-DE or Germany."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Free-text question; read into company and jurisdiction by a language model when the fields are not sent."
+input_schema:
+  type: object
+  required: [company, jurisdiction]
+  properties:
+    company: { type: string }
+    jurisdiction: { type: string }
+    query: { type: string }
+output_schema:
+  type: object
+  properties:
+    status: { type: string, description: "answered, cannot_determine or invalid_input" }
+    answer: { type: string }
+    legal_name: { type: string, description: "Registered legal name as the GLEIF record words it" }
+    registration_id: { type: string, description: "Registry identifier: the LEI of the GLEIF record" }
+    active: { type: boolean, description: "True when the GLEIF entity status is ACTIVE; the LEI registration status is reported separately in registration_status" }
+    jurisdiction: { type: string, description: "GLEIF jurisdiction code of registration, for example US-DE or GB" }
+    registered_address: { type: string }
+    incorporated: { type: string, description: "Date of creation of the entity (YYYY-MM-DD) as recorded in GLEIF, null if not recorded" }
+    lei: { type: string }
+    registered_as: { type: string, description: "Registry (company) number as the GLEIF record gives it" }
+    candidates: { type: array, description: "When a name fits several records: every candidate with legal_name, registration_id, active, status, jurisdiction and registered_as" }
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /registry
+    input:
+      company: { from: company }
+      jurisdiction: { from: jurisdiction }
+    output:
+      legal_name: { path: legal_name }
+      registration_id: { path: registration_id }
+      active: { path: active }
+      jurisdiction: { path: jurisdiction }
+      registered_address: { path: registered_address }
+      incorporated: { path: incorporated }
+semantics:
+  signal_mapping:
+    label_field: status
+    reason_field: answer
+  supported_intents:
+    - CORPORATE_REGISTRY_LOOKUP_GENERAL

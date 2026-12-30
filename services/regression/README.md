@@ -34,7 +34,7 @@ Leave out the baseline run, and the service returns `cannot_determine`, no verdi
 | Present version, live since 17:59 UTC that day | 30 of 30 questions seen before; 28 of 28 on seven new questions, asked four times each |
 | Previous version, an earlier test the same day | 7 right, 1 partly right, 0 wrong of 8 other questions |
 | Telegraph's own validation | Approved, 4 of 5, on 25 December |
-| Telegraph score, read on 26 December | 0.5 in epoch 283, rank 2. From 0 to 0.9998 over 12 scored epochs. Scores change every epoch |
+| Telegraph score, read on 30 December | 0.996 in epoch 310, rank 1. From 0 to 0.9999 over 39 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves.

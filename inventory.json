@@ -1,18 +1,17 @@
 {
   "network": "Ethereum Sepolia testnet",
   "node": "https://devnode.telegraphprotocol.com",
-  "read_utc": "2026-12-26T18:33:05.269Z",
+  "read_utc": "2026-12-30T11:50:32.034Z",
   "notes": [
     "activation_status and validation are copied from the node without changes.",
     "A state of \"inconclusive\" with asked 0 is not a pass: the node asked no question before it activated the service.",
-    "missions lists the missions we claimed whose catalogue names the Intent. CVE_LOOKUP_CVSS is not named in the catalogue of any mission; we use the service in our Mission 18 job.",
-    "The code of all six services was released on 26 December 2026 at 14:27 UTC. Small corrections have been live since about 15:30 UTC.",
+    "A validation basis of \"liveness_only\" (fx-cad) means that the node checked only that the service replied.",
     "inputs and output_fields are those of the registered YAML file. further_output_fields are also returned; parties and compared only when a question names several parties, CVEs or blocks. For regression, conflict and compared are returned when two test runs are compared. Called directly, every service also takes a free-form question as \"query\".",
-    "published_not_registered is a newer YAML file that is online but not on the node's record. Telegraph still uses yaml_url.",
     "earlier_validation is the node's result for a file that has since been replaced. It says nothing about the file now registered.",
+    "missions lists the missions we claimed whose catalogue names the Intent. It is only filled in for the first six services; it was not read again for the others.",
     "Questions received are saved privately on our server until 1 January 2027 and then deleted.",
-    "A service with id null is live but not registered with Telegraph yet.",
-    "Source files last changed on the server on 26 December 2026: sanctions 18:13 UTC, regression at 17:58 UTC, tx at 17:59 UTC, the others of the first six at 14:27 and 15:27 UTC, dns, email and price at 16:34 UTC, the other new ones about 15:30 UTC."
+    "The Miner 7686 (transfer) was rejected by Telegraph. It is not one of our services and is not in this repository.",
+    "Read on 30 December 2026: all 21 records, from https://devnode.telegraphprotocol.com/api/miners/{id}. Every published miner.yaml has the SHA-256 that the node holds."
   ],
   "services": [
     {
@@ -64,8 +63,14 @@
       "validation": [
         {
           "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
-          "state": "queued",
-          "position": 30,
+          "state": "inconclusive",
+          "basis": "graded",
+          "asked": 0,
+          "answered": 0,
+          "graded": 0,
+          "passed": 0,
+          "decided_at": "2026-12-27T18:45:25Z",
+          "attempts": 1,
           "routable": true
         }
       ],
@@ -407,7 +412,7 @@
       "updated_at": "2026-12-25T20:22:53Z"
     },
     {
-      "id": null,
+      "id": 7340,
       "name": "dns",
       "slug": "pinpoint-dns-record",
       "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
@@ -415,7 +420,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/dns.yaml",
       "yaml_sha256": "17c3e3343f39d1f98e939f4dbb789f6239cf9e50614fe60c39a93498e1dded4f",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "name": "string, required: The domain or host name to look up, such as example.com, _dmarc.example.com or _sip._tcp.example.com. International names may be written in their own script. For a PTR lookup, the IP address.",
         "record_type": "string, required: The record type, one of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR.",
@@ -432,10 +436,34 @@
         "dns_status",
         "confirmed_by",
         "as_of"
-      ]
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:00Z",
+      "updated_at": "2026-12-28T13:09:17Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 4,
+          "answered": 4,
+          "graded": 4,
+          "passed": 4,
+          "decided_at": "2026-12-28T10:49:21Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7340"
     },
     {
-      "id": null,
+      "id": 7341,
       "name": "email",
       "slug": "pinpoint-email-security",
       "intent_id": "EMAIL_SECURITY_GENERAL",
@@ -443,7 +471,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/email.yaml",
       "yaml_sha256": "ebb8d87a398a91cc5549115c633dfc33265c499454a0258ee3c7cf4fc1bb6a5d",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "domain": "string, required: The mail domain to check, such as example.com. For a mail address, the part after the @.",
         "record_type": "string, required: The DNS record type to look up at that domain: MX for its mail servers, TXT for SPF, DMARC and DKIM questions; also A, AAAA, NS or another common type.",
@@ -469,10 +496,34 @@
         "header_findings",
         "spoofing_suspected",
         "as_of"
-      ]
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:02Z",
+      "updated_at": "2026-12-28T13:09:17Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "EMAIL_SECURITY_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 4,
+          "answered": 4,
+          "graded": 4,
+          "passed": 4,
+          "decided_at": "2026-12-28T11:36:31Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7341"
     },
     {
-      "id": null,
+      "id": 7342,
       "name": "triage",
       "slug": "pinpoint-vuln-triage",
       "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
@@ -480,7 +531,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/triage.yaml",
       "yaml_sha256": "a3783d8843a9332d81bb3bfa33835fd36cf3458e390610dc48cdba9e860ce4e8",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "cve_id": "string, required: The CVE identifier, for example CVE-2024-3094. For several, all of them separated by commas.",
         "query": "string, optional: The full question, word for word."
@@ -493,10 +543,34 @@
         "priority",
         "ranking",
         "unranked"
-      ]
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:06Z",
+      "updated_at": "2026-12-27T11:21:05Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 4,
+          "answered": 4,
+          "graded": 4,
+          "passed": 4,
+          "decided_at": "2026-12-27T11:06:48Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7342"
     },
     {
-      "id": null,
+      "id": 7343,
       "name": "cert",
       "slug": "pinpoint-cert-check",
       "intent_id": "SSL_VERIFICATION_CERT",
@@ -504,7 +578,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/cert.yaml",
       "yaml_sha256": "fe1634d65c9f07c34646f8d7584ffeb5c2c9d13c3026eea4052d93804109f2fa",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "host": "string, required: Public host name whose certificate is to be checked, for example example.com. A URL or host:port is accepted too. Not an IP address.",
         "port": "integer, optional: Port to connect to, 1 to 65535. Defaults to 443."
@@ -525,105 +598,34 @@
         "revocation",
         "reason",
         "protocol"
-      ]
-    },
-    {
-      "id": null,
-      "name": "price",
-      "slug": "pinpoint-crypto-price",
-      "intent_id": "CRYPTO_PRICE_USD",
-      "endpoint": "https://miners.gudman.xyz/price",
-      "method": "POST",
-      "yaml_url": "https://miners.gudman.xyz/yaml/v5/price.yaml",
-      "yaml_sha256": "a9233417b2e450fd3897adea7ed30d5f587a6c72e173cac8dc85b2d6aa8a2845",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
-      "inputs": {
-        "symbol": "string, required: Ticker, name or pair of the cryptocurrency, for example BTC, Ethereum or SOL/USD. If the ticker stands for more than one asset, give the full name."
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
       },
-      "output_fields": [
-        "status",
-        "answer",
-        "price_usd",
-        "symbol",
-        "name",
-        "venues",
-        "spread_percent"
-      ]
+      "registered_at": "2026-12-27T10:29:08Z",
+      "updated_at": "2026-12-27T11:21:05Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "SSL_VERIFICATION_CERT",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 1,
+          "answered": 1,
+          "graded": 1,
+          "passed": 1,
+          "decided_at": "2026-12-27T10:31:04Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7343"
     },
     {
-      "id": null,
-      "name": "fx-eur",
-      "slug": "pinpoint-fx-eur",
-      "intent_id": "FX_NOW_EUR",
-      "endpoint": "https://miners.gudman.xyz/fx",
-      "method": "POST",
-      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-eur.yaml",
-      "yaml_sha256": "69420033d0c525db6571c8935b2e5525d0798f02ce40fda1774782fff29f2cf7",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
-      "inputs": {
-        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: EUR."
-      },
-      "output_fields": [
-        "status",
-        "answer",
-        "rate",
-        "currency",
-        "base",
-        "inverse_rate",
-        "rate_type",
-        "rate_date"
-      ]
-    },
-    {
-      "id": null,
-      "name": "fx-sek",
-      "slug": "pinpoint-fx-sek",
-      "intent_id": "FX_NOW_SEK",
-      "endpoint": "https://miners.gudman.xyz/fx",
-      "method": "POST",
-      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-sek.yaml",
-      "yaml_sha256": "296248b04aa8c02ebf3e809d68f94488187f225e3be65f8411355438d98407c8",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
-      "inputs": {
-        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: SEK."
-      },
-      "output_fields": [
-        "status",
-        "answer",
-        "rate",
-        "currency",
-        "base",
-        "inverse_rate",
-        "rate_type",
-        "rate_date"
-      ]
-    },
-    {
-      "id": null,
-      "name": "fx-cad",
-      "slug": "pinpoint-fx-cad",
-      "intent_id": "FX_NOW_CAD",
-      "endpoint": "https://miners.gudman.xyz/fx",
-      "method": "POST",
-      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-cad.yaml",
-      "yaml_sha256": "e955d8fa7f5040dfa5f04a49e5270f1381e7dd97140511f731aa5bd5bfb6748f",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
-      "inputs": {
-        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: CAD."
-      },
-      "output_fields": [
-        "status",
-        "answer",
-        "rate",
-        "currency",
-        "base",
-        "inverse_rate",
-        "rate_type",
-        "rate_date"
-      ]
-    },
-    {
-      "id": null,
+      "id": 7344,
       "name": "convert",
       "slug": "pinpoint-currency-convert",
       "intent_id": "CURRENCY_EXCHANGE_CONVERT",
@@ -631,7 +633,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/convert.yaml",
       "yaml_sha256": "75a5479cdf55344ee3fd19750dba7404b19cc9a78c6bdb3abc3327d0d04c8a13",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "from_currency": "string, required: The currency to convert from, as a three-letter code, for example USD.",
         "to_currency": "string, required: The currency to convert into, as a three-letter code, for example EUR.",
@@ -647,10 +648,223 @@
         "rate",
         "rate_date",
         "rate_type"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:10Z",
+      "updated_at": "2026-12-27T11:21:05Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "CURRENCY_EXCHANGE_CONVERT",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 2,
+          "answered": 2,
+          "graded": 2,
+          "passed": 2,
+          "decided_at": "2026-12-27T10:30:23Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7344"
+    },
+    {
+      "id": 7345,
+      "name": "fx-eur",
+      "slug": "pinpoint-fx-eur",
+      "intent_id": "FX_NOW_EUR",
+      "endpoint": "https://miners.gudman.xyz/fx",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-eur.yaml",
+      "yaml_sha256": "69420033d0c525db6571c8935b2e5525d0798f02ce40fda1774782fff29f2cf7",
+      "inputs": {
+        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: EUR."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "rate",
+        "currency",
+        "base",
+        "inverse_rate",
+        "rate_type",
+        "rate_date"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:12Z",
+      "updated_at": "2026-12-27T11:21:05Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "FX_NOW_EUR",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 1,
+          "answered": 1,
+          "graded": 1,
+          "passed": 1,
+          "decided_at": "2026-12-27T10:30:25Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7345"
+    },
+    {
+      "id": 7346,
+      "name": "fx-sek",
+      "slug": "pinpoint-fx-sek",
+      "intent_id": "FX_NOW_SEK",
+      "endpoint": "https://miners.gudman.xyz/fx",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-sek.yaml",
+      "yaml_sha256": "296248b04aa8c02ebf3e809d68f94488187f225e3be65f8411355438d98407c8",
+      "inputs": {
+        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: SEK."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "rate",
+        "currency",
+        "base",
+        "inverse_rate",
+        "rate_type",
+        "rate_date"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:14Z",
+      "updated_at": "2026-12-27T11:21:05Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "FX_NOW_SEK",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 1,
+          "answered": 1,
+          "graded": 1,
+          "passed": 1,
+          "decided_at": "2026-12-27T10:31:01Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7346"
+    },
+    {
+      "id": 7347,
+      "name": "fx-cad",
+      "slug": "pinpoint-fx-cad",
+      "intent_id": "FX_NOW_CAD",
+      "endpoint": "https://miners.gudman.xyz/fx",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v5/fx-cad.yaml",
+      "yaml_sha256": "e955d8fa7f5040dfa5f04a49e5270f1381e7dd97140511f731aa5bd5bfb6748f",
+      "inputs": {
+        "currency": "string, required: The currency quoted per US dollar, as a three-letter code: CAD."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "rate",
+        "currency",
+        "base",
+        "inverse_rate",
+        "rate_type",
+        "rate_date"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:15Z",
+      "updated_at": "2026-12-27T17:54:46Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "FX_NOW_CAD",
+          "state": "approved",
+          "basis": "liveness_only",
+          "asked": 1,
+          "answered": 1,
+          "graded": 1,
+          "passed": 1,
+          "decided_at": "2026-12-27T15:21:46Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7347"
+    },
+    {
+      "id": 7348,
+      "name": "price",
+      "slug": "pinpoint-crypto-price",
+      "intent_id": "CRYPTO_PRICE_USD",
+      "endpoint": "https://miners.gudman.xyz/price",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v6/price.yaml",
+      "yaml_sha256": "43aed9838237164f81d0f3804813616c9382e58a636c01781124ec94b0f2a249",
+      "inputs": {
+        "symbol": "string, required: Ticker, name or pair of the cryptocurrency, for example BTC, Ethereum or SOL/USD. If the ticker stands for more than one asset, give the full name."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "price_usd",
+        "symbol",
+        "name"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:17Z",
+      "updated_at": "2026-12-28T16:08:39Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "CRYPTO_PRICE_USD",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 2,
+          "answered": 2,
+          "graded": 2,
+          "passed": 2,
+          "decided_at": "2026-12-28T14:40:30Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7348",
+      "further_output_fields": [
+        "venues",
+        "spread_percent"
       ]
     },
     {
-      "id": null,
+      "id": 7349,
       "name": "tx",
       "slug": "pinpoint-tx-lookup",
       "intent_id": "ONCHAIN_TX_LOOKUP_GENERAL",
@@ -658,7 +872,6 @@
       "method": "POST",
       "yaml_url": "https://miners.gudman.xyz/yaml/v5/tx.yaml",
       "yaml_sha256": "f723d6607e73a534a338b9a4f7fdd66a14e83fcbc3932288bcca2f4b5825f10a",
-      "registration": "Not registered with Telegraph yet. The miner file is published.",
       "inputs": {
         "tx_hash": "string, required: Transaction hash: 0x followed by 64 hexadecimal characters. A block explorer link to the transaction also works.",
         "chain": "string, optional: Network the transaction is on, by name or chain id: ethereum (1), polygon (137), arbitrum (42161), base (8453), optimism (10) or bnb (56). If absent, all six are searched.",
@@ -680,7 +893,291 @@
         "contract_created",
         "confirmations",
         "token_transfers"
-      ]
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-27T10:29:19Z",
+      "updated_at": "2026-12-29T07:13:13Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "ONCHAIN_TX_LOOKUP_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 5,
+          "answered": 5,
+          "graded": 4,
+          "passed": 3,
+          "decided_at": "2026-12-29T04:16:59Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7349"
+    },
+    {
+      "id": 7685,
+      "name": "patch",
+      "slug": "pinpoint-patch",
+      "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+      "endpoint": "https://miners.gudman.xyz/patch",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v7/patch.yaml",
+      "yaml_sha256": "41a5754b6ba2955a589159569f856c5703fd265374845ad88b64fcf648beb00d",
+      "inputs": {
+        "query": "string, required: The patch request copied word for word: the repository (owner/repo, a GitHub link, or casual wording such as \"that vite repo\"), commit, pull request or CI run, the diff, and every test or build result stated. A bare owner/repo means its default branch head. Do not shorten or summarise anything."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "conclusion",
+        "passed",
+        "commit",
+        "pipeline"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-29T13:15:17Z",
+      "updated_at": "2026-12-29T16:10:33Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "CODE_PATCH_VERIFY_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 5,
+          "answered": 5,
+          "graded": 5,
+          "passed": 4,
+          "decided_at": "2026-12-29T13:19:41Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7685"
+    },
+    {
+      "id": 7687,
+      "name": "temperature",
+      "slug": "pinpoint-temperature",
+      "intent_id": "WEATHER_CHECK_TEMPERATURE",
+      "endpoint": "https://miners.gudman.xyz/temperature",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v8/temperature.yaml",
+      "yaml_sha256": "aa5b3e8f669308ccdbbab1e2e0896fbc6222f90a7b6dd4269b01866069b0118c",
+      "inputs": {
+        "location": "string, required: City or place name (Goa, Lima, Kobe, Portland, Oregon), an upper-case ICAO/IATA code (EGLL, LHR) or latitude,longitude, for example London, Karachi, Tokyo or 51.5074,-0.1278.",
+        "query": "string, optional: Free-text question; read into location and other fields by a language model when location is not sent."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "temperature_c",
+        "temperature_kind",
+        "model_temperature_c",
+        "model_temperature_kind",
+        "station_temperature_c",
+        "station_temperature_kind",
+        "station",
+        "station_name",
+        "place",
+        "observed_at",
+        "station_distance_km",
+        "model_latitude",
+        "model_longitude",
+        "model_at",
+        "model_updated_at"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-29T13:15:29Z",
+      "updated_at": "2026-12-29T19:09:08Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "WEATHER_CHECK_TEMPERATURE",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 1,
+          "answered": 1,
+          "graded": 1,
+          "passed": 1,
+          "decided_at": "2026-12-29T17:58:32Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7687"
+    },
+    {
+      "id": 7689,
+      "name": "macro",
+      "slug": "pinpoint-macro",
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "endpoint": "https://miners.gudman.xyz/macro",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v7/macro.yaml",
+      "yaml_sha256": "bd0d8f90882d514837d43a37fb13ca5ce9e7420ac1cc031c2ee50bed1d26d45b",
+      "inputs": {
+        "indicator": "string, required: The indicator, for example unemployment rate (the intent's indicator, World Bank SL.UEM.TOTL.ZS). Also female/male unemployment, youth unemployment, inflation, CPI, GDP growth, GDP per capita growth, population growth and interest rates are accepted; policy rates and other gender-specific or per-capita figures are refused.",
+        "country": "string, required: Country name or ISO code, for example United States, USA, UK or Germany.",
+        "year": "integer, optional: Year from 1960 to 2100; omit it for the latest year with a value.",
+        "query": "string, optional: Free-text question; read into indicator, country and year by a language model when the fields are not sent."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "rate_pct",
+        "country",
+        "country_code",
+        "indicator",
+        "indicator_code",
+        "year",
+        "updated"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-29T13:15:41Z",
+      "updated_at": "2026-12-29T16:10:33Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 4,
+          "answered": 4,
+          "graded": 4,
+          "passed": 3,
+          "decided_at": "2026-12-29T13:18:39Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7689"
+    },
+    {
+      "id": 7690,
+      "name": "registry",
+      "slug": "pinpoint-registry",
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "endpoint": "https://miners.gudman.xyz/registry",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v7/registry.yaml",
+      "yaml_sha256": "aa331265679a270c6376fe7b3d5d8073415da85343313a9bdc5dc73b80810cc1",
+      "inputs": {
+        "company": "string, required: Company name or registry identifier: an LEI (20 characters), a registry number such as 00445790 or HRB 6684, or a legal name such as Tesco PLC.",
+        "jurisdiction": "string, required: Country or jurisdiction of registration: a country name, ISO code, US state or GLEIF code, for example United Kingdom, GB, US, Delaware, US-DE or Germany.",
+        "query": "string, optional: Free-text question; read into company and jurisdiction by a language model when the fields are not sent."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "legal_name",
+        "registration_id",
+        "active",
+        "jurisdiction",
+        "registered_address",
+        "incorporated",
+        "lei",
+        "registered_as",
+        "candidates"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-29T13:21:41Z",
+      "updated_at": "2026-12-29T16:10:33Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 4,
+          "answered": 4,
+          "graded": 4,
+          "passed": 4,
+          "decided_at": "2026-12-29T13:23:27Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7690"
+    },
+    {
+      "id": 7691,
+      "name": "supply",
+      "slug": "pinpoint-supply",
+      "intent_id": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+      "endpoint": "https://miners.gudman.xyz/supply",
+      "method": "POST",
+      "yaml_url": "https://miners.gudman.xyz/yaml/v7/supply.yaml",
+      "yaml_sha256": "5b3448d56d32259089516c9a32eddb5706e76e72930bda28b56c0d0ab2dc7028",
+      "inputs": {
+        "token": "string, required: Token symbol or name from the fixed list, an unlisted ticker with its EVM chain, a contract or mint address with its chain (read on the named chain), or a native coin: for example USDC, USDC on Base, USDC on Optimism, OP, CAKE on BNB Smart Chain, JOE on Avalanche C-Chain, PENDLE on Arbitrum, JUP on Solana, a Solana SPL mint address such as JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN, SHIB, Shiba Inu (SHIB), Wrapped Bitcoin (WBTC) on Ethereum, ARB, Bitcoin, BTC, Litecoin, Dogecoin, DOGE, Solana, XRP, BNB, Cardano, 0x4200000000000000000000000000000000000006 on optimism, or 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 on ethereum.",
+        "query": "string, optional: Free-text question; read into token, chain, block and other fields by a language model when the token field is not sent."
+      },
+      "output_fields": [
+        "status",
+        "answer",
+        "total_supply",
+        "symbol",
+        "name",
+        "decimals",
+        "chain",
+        "contract",
+        "block",
+        "block_time",
+        "total_supply_raw",
+        "burn_balances",
+        "burned_total",
+        "burned_share_percent",
+        "confirmed_by"
+      ],
+      "price": {
+        "min_price_usdc": 10000,
+        "usdc_decimals": 6,
+        "usdc": 0.01,
+        "token": "test USDC"
+      },
+      "registered_at": "2026-12-29T13:21:43Z",
+      "updated_at": "2026-12-29T16:10:33Z",
+      "activation_status": "active",
+      "validation": [
+        {
+          "intent_id": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+          "state": "approved",
+          "basis": "graded",
+          "asked": 5,
+          "answered": 5,
+          "graded": 5,
+          "passed": 5,
+          "decided_at": "2026-12-29T13:24:34Z",
+          "attempts": 1,
+          "routable": true
+        }
+      ],
+      "record_url": "https://devnode.telegraphprotocol.com/api/miners/7691"
     }
   ]
 }

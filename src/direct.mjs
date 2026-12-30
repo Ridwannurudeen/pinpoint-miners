@@ -1,9 +1,12 @@
+import { direct as patchDirect } from './patch.mjs'
+
 // Fields sent on their own, as Telegraph does for these four services, need no model to read them.
 // Each function returns the same fields a reader would, or null if its main field is absent.
 const text = x => typeof x === 'number' ? String(x) : typeof x === 'string' && x.trim() ? x.trim() : null
 const WALLET = /^(?:0x\S*|bc1\S+|(?=\S*\d)[1-9A-HJ-NP-Za-km-z]{25,110})$/i
 
 export const direct = {
+  patch: patchDirect,
   onchain(b) {
     const address = text(b.address); if (!address) return null
     const block = text(b.block), metric = text(b.metric)?.toLowerCase() ?? 'balance'
@@ -27,7 +30,7 @@ export const direct = {
   }
 }
 
-const PARTS = { invoice: { invoice: 'Invoice', ledger: 'Ledger' }, regression: { change: 'Change' }, hashprice: { block_height: 'Block height' }, triage: { cve_id: 'CVE' }, cert: { host: 'Host' }, price: { symbol: 'Symbol' } }
+const PARTS = { invoice: { invoice: 'Invoice', ledger: 'Ledger' }, regression: { change: 'Change' }, hashprice: { block_height: 'Block height' }, triage: { cve_id: 'CVE' }, cert: { host: 'Host' }, price: { symbol: 'Symbol' }, patch: { patch: 'Patch' } }
 // The question to read. Telegraph may send the documents beside it, so any that hold a figure missing from it are added.
 export function question(pilot, b) {
   const query = text(b?.query), numbers = s => s.match(/\d+(?:[.,]\d+)*/g) ?? [], known = new Set(numbers(query ?? ''))

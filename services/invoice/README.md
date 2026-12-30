@@ -31,8 +31,8 @@ Leave out the order, and the service returns `cannot_determine`, no verdict, and
 |---|---|
 | Unseen questions, first try, 26 December 2026 | **22 of 32 right, together with sanctions (previous version: 11 of 32)** |
 | Previous version, an earlier test the same day | 7 right, 4 partly right, 9 wrong of 20 other questions |
-| Telegraph's own validation | Inconclusive: Telegraph asked 0 questions. This is not a pass |
-| Telegraph score, read on 26 December | 0 in epoch 277, rank 15. From 0 to 0 over 1 scored epoch. Scores change every epoch |
+| Telegraph's own validation | Inconclusive on 25 December: Telegraph asked 0 questions. This is not a pass |
+| Telegraph score, read on 30 December | 0.0067 in epoch 309, rank 1. From 0 to 0.9975 over 10 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. Faults corrected after the new test were checked on the same questions, so only the first try is given here.

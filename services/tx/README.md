@@ -2,7 +2,7 @@
 
 Looks up a transaction by its hash on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet or BNB Smart Chain, and says whether it succeeded, failed, is still waiting or is not found. It gives the block, the sender, the recipient, the value, the full fee and the token transfers.
 
-`POST https://miners.gudman.xyz/tx` | **Live, not registered as a Miner yet** | Intent `ONCHAIN_TX_LOOKUP_GENERAL` | Telegraph testnet
+`POST https://miners.gudman.xyz/tx` | Miner [7349](https://devnode.telegraphprotocol.com/api/miners/7349) | Intent `ONCHAIN_TX_LOOKUP_GENERAL` | Telegraph testnet
 
 ## Try it
 
@@ -50,8 +50,8 @@ curl -s https://miners.gudman.xyz/tx -H 'content-type: application/json' -d '{"t
 |---|---|
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 9 of 10, 2 of 2 |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 3 of 4 graded questions (5 asked), on 29 December |
+| Telegraph score, read on 30 December | 0.5 in epoch 310, rank 18. From 0 to 0.9999 over 8 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -74,8 +74,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code reads the transaction and its receipt from public nodes and looks for a second node that agrees; `source` names them. It says `not_found` only if at least two nodes with the full history of every chain searched do not know the hash. If the nodes cannot be read, it says that instead. No model is involved when `tx_hash` is sent alone or with `chain`.
 
 - Source: [src/tx.mjs](../../src/tx.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `f723d6607e73a534a338b9a4f7fdd66a14e83fcbc3932288bcca2f4b5825f10a`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs tx`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `f723d6607e73a534a338b9a4f7fdd66a14e83fcbc3932288bcca2f4b5825f10a`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs tx`
 
 ## Data sources
 

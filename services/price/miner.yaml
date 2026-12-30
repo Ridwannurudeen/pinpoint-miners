@@ -43,28 +43,13 @@ output_schema:
     price_usd: { type: number, description: "US dollars for one coin" }
     symbol: { type: string, description: "Ticker of the asset that was priced" }
     name: { type: string }
-    venues:
-      type: array
-      description: "The venues that agree, each with its pair, price in US dollars and time"
-      items:
-        type: object
-        properties:
-          venue: { type: string }
-          pair: { type: string }
-          price: { type: number }
-          time: { type: string }
-    spread_percent: { type: number, description: "Difference between the highest and the lowest venue price" }
 intent_mapping:
   CRYPTO_PRICE_USD:
     endpoint: /price
     input:
       symbol: { from: symbol }
     output:
-      price_usd: { path: price_usd }
-      symbol: { path: symbol }
-      name: { path: name }
-      venues: { path: venues }
-      spread_percent: { path: spread_percent }
+      price_usd: { path: price_usd, unit: US dollars }
 semantics:
   signal_mapping:
     label_field: status

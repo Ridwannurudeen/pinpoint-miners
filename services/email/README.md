@@ -2,7 +2,7 @@
 
 Reads the MX, SPF and DMARC records of a domain, and DKIM if a selector is given, and says whether its protection against forged mail is strong, partial or none, and why. It can also judge the headers of a message supplied as text.
 
-`POST https://miners.gudman.xyz/email` | **Live, not registered as a Miner yet** | Intent `EMAIL_SECURITY_GENERAL` | Telegraph testnet
+`POST https://miners.gudman.xyz/email` | Miner [7341](https://devnode.telegraphprotocol.com/api/miners/7341) | Intent `EMAIL_SECURITY_GENERAL` | Telegraph testnet
 
 ## Try it
 
@@ -51,8 +51,8 @@ curl -s https://miners.gudman.xyz/email -H 'content-type: application/json' -d '
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 10 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 2 of 10 and 2 of 2 on the second set, because lookups timed out. That cause is fixed |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 4 of 4, on 28 December |
+| Telegraph score, read on 30 December | 0.8848 in epoch 310, rank 5. From 0 to 0.9189 over 14 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -75,8 +75,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code reads the records with the same lookups as the DNS service, counts every lookup that an SPF record causes and finds the DMARC policy that a subdomain inherits. No model is involved when `domain` and `record_type` are sent; a model copies the headers out of free text, and code judges them.
 
 - Source: [src/email.mjs](../../src/email.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `ebb8d87a398a91cc5549115c633dfc33265c499454a0258ee3c7cf4fc1bb6a5d`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs email`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `ebb8d87a398a91cc5549115c633dfc33265c499454a0258ee3c7cf4fc1bb6a5d`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs email`
 
 ## Data sources
 

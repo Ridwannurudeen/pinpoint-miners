@@ -53,8 +53,8 @@ curl -s https://miners.gudman.xyz/sanctions -H 'content-type: application/json' 
 | Unseen questions, first try, 26 December 2026, version of 14:27 UTC | **22 of 32 right, together with invoice (previous version: 11 of 32)** |
 | Present version, live since 18:13 UTC that day | 20 of 20 questions and 5 of 5 failure cases, all seen before; 21 of 21 questions about removals; 30 of 30 on ten new questions, asked three times each. All are our own questions, so this is not a blind test |
 | Previous version, an earlier test the same day | 15 right, 6 partly right, 3 wrong of 24 other questions |
-| Telegraph's own validation | Approved, 4 of 5, with the previous miner file, on 24 December. The present file, registered later, is waiting for its result |
-| Telegraph score, read on 26 December | 0.0007 in epoch 283, rank 8. From 0 to 0.8881 over 16 scored epochs. Scores change every epoch |
+| Telegraph's own validation | Inconclusive on 27 December: Telegraph asked 0 questions. This is not a pass. An earlier miner file was approved, 4 of 5, on 24 December |
+| Telegraph score, read on 30 December | 0.5 in epoch 310, rank 27. From 0 to 0.9732 over 41 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves.

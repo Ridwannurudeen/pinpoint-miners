@@ -2,7 +2,7 @@
 
 Connects to a host and says whether its certificate is valid now, and if not, exactly why: expired, wrong name, self-signed, untrusted, revoked, or an intermediate certificate missing.
 
-`POST https://miners.gudman.xyz/cert` | **Live, not registered as a Miner yet** | Intent `SSL_VERIFICATION_CERT` | Telegraph testnet
+`POST https://miners.gudman.xyz/cert` | Miner [7343](https://devnode.telegraphprotocol.com/api/miners/7343) | Intent `SSL_VERIFICATION_CERT` | Telegraph testnet
 
 ## Try it
 
@@ -50,8 +50,8 @@ curl -s https://miners.gudman.xyz/cert -H 'content-type: application/json' -d '{
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 10 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 8 of 10 and 2 of 2 on the second set |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 1 of 1, on 27 December |
+| Telegraph score, read on 30 December | 1 in epoch 310, rank 23. From 1 to 1 over 14 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -74,8 +74,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code connects to the host, checks dates, name and chain against the Mozilla root list built into Node.js, and asks the issuer about revocation. No model is involved when `host` is sent.
 
 - Source: [src/cert.mjs](../../src/cert.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `fe1634d65c9f07c34646f8d7584ffeb5c2c9d13c3026eea4052d93804109f2fa`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs cert`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `fe1634d65c9f07c34646f8d7584ffeb5c2c9d13c3026eea4052d93804109f2fa`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs cert`
 
 ## Data sources
 

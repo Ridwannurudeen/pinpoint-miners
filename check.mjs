@@ -15,9 +15,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 // A refusal must carry the right status and reason, and no result.
 const refusal = (status, reason, empty) => r => r.status === status && reason.test(r.missing.join(' ')) && empty.every(k => r[k] === null)
 
-const outside = async (url, value) => {
+const supplyNow = async () => {
+  const res = await fetch('https://ethereum-rpc.publicnode.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', data: '0x18160ddd' }, 'latest'] }), signal: AbortSignal.timeout(20000) })
+  if (!res.ok) throw new Error(`no figure to compare with: HTTP ${res.status} from ethereum-rpc.publicnode.com`)
+  return Number(BigInt((await res.json()).result))
+}
+const outside = async (url, value, text) => {
   const res = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!res.ok) throw new Error(`no figure to compare with: HTTP ${res.status} from ${new URL(url).host}`)
-  return Number(value(await res.json()))
+  const found = value(await res.json())
+  return text ? found : Number(found)
 }
 const near = (a, b, within) => typeof a === 'number' && Math.abs(a / b - 1) <= within
 const rate = (currency, reason, wrong) => ({
@@ -25,7 +31,7 @@ const rate = (currency, reason, wrong) => ({
   failure: [`no single currency: ${wrong}`, { currency: wrong }, refusal('cannot_determine', reason, ['rate', 'inverse_rate'])]
 })
 
-// Expected values come from outside our services: the OFAC list entry, NVD, CISA's catalogue, two other Ethereum nodes, the block's published fees, the owners' own DNS records, central banks, an exchange, or plain arithmetic on the question.
+// Expected values come from outside our services: the OFAC list entry, NVD, CISA's catalogue, two other Ethereum nodes, the block's published fees, the owners' own DNS records, central banks, an exchange, GitHub, an airport's own weather report, the World Bank, GLEIF, a second read of a token contract, or plain arithmetic on the question.
 const CASES = {
   sanctions: {
     normal: ['SUEX wallet is OFAC entry 33151', { name: '0x2f389cE8bD8ff92De3402FFCe4691d17fC4f6535' }, r => r.status === 'answered' && r.verdict === 'match' && r.matches.some(m => m.uid === '33151' && m.list === 'OFAC SDN')],
@@ -84,7 +90,27 @@ const CASES = {
   },
   'fx-eur': rate('EUR', /ask for EUR/, 'HRK'),
   'fx-sek': rate('SEK', /crowns/, 'crowns'),
-  'fx-cad': rate('CAD', /other currency/, 'dollar')
+  'fx-cad': rate('CAD', /other currency/, 'dollar'),
+  patch: {
+    normal: ['a merged pull request of psf/requests whose checks passed', { query: 'https://github.com/psf/requests/pull/7671' }, async r => r.status === 'answered' && r.conclusion === 'success' && r.passed === true && r.commit.startsWith('3aa6f321') && (await outside('https://api.github.com/repos/psf/requests/pulls/7671', x => x.merged ? 1 : 0)) === 1],
+    failure: ['repository that does not exist', { query: 'acme/widgets@3f2a9c1d' }, refusal('cannot_determine', /acme\/widgets/, ['conclusion', 'passed', 'commit'])]
+  },
+  temperature: {
+    normal: ['London Heathrow, within 3 degrees of its own latest report', { location: 'EGLL' }, async r => r.status === 'answered' && r.station === 'EGLL' && Math.abs(r.temperature_c - await outside('https://aviationweather.gov/api/data/metar?ids=EGLL&format=json', x => x[0].temp)) <= 3],
+    failure: ['place that does not exist', { location: 'Atlantis' }, refusal('cannot_determine', /METAR station/, ['temperature_c', 'station'])]
+  },
+  macro: {
+    normal: ['German unemployment in 2023, as the World Bank has it', { country: 'Germany', indicator: 'unemployment rate', year: 2023 }, async r => r.status === 'answered' && r.indicator_code === 'SL.UEM.TOTL.ZS' && r.year === 2023 && r.rate_pct === await outside('https://api.worldbank.org/v2/country/DEU/indicator/SL.UEM.TOTL.ZS?date=2023&format=json', x => x[1][0].value)],
+    failure: ['country that does not exist', { country: 'Atlantis', indicator: 'unemployment rate' }, refusal('cannot_determine', /country/, ['rate_pct', 'year'])]
+  },
+  registry: {
+    normal: ['Tesco PLC, as GLEIF has it', { company: 'Tesco PLC', jurisdiction: 'United Kingdom' }, async r => r.status === 'answered' && r.lei === '2138002P5RNKC5W2JZ46' && r.legal_name === await outside('https://api.gleif.org/api/v1/lei-records/2138002P5RNKC5W2JZ46', x => x.data.attributes.entity.legalName.name, true)],
+    failure: ['company that GLEIF does not know', { company: 'Zzyzx Quuxberg Holdings', jurisdiction: 'United Kingdom' }, refusal('cannot_determine', /GLEIF record/, ['legal_name', 'lei', 'active'])]
+  },
+  supply: {
+    normal: ['USDC on Ethereum, within 1% of a second read of the contract', { token: 'USDC', chain: 'ethereum' }, async r => r.status === 'answered' && r.symbol === 'USDC' && r.decimals === 6 && near(r.total_supply, (await supplyNow()) / 1e6, 0.01)],
+    failure: ['token that does not exist', { token: 'Narnia Coin', chain: 'ethereum' }, refusal('cannot_determine', /contract address/, ['total_supply', 'contract'])]
+  }
 }
 
 async function ask(endpoint, [what, body, right]) {

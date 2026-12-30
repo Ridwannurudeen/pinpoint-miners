@@ -10,7 +10,9 @@ const CHAINS = {
   arbitrum: { name: 'Arbitrum One', id: 42161, coin: 'ETH', explorer: 'https://arbiscan.io', full: 4, rpcs: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-public.nodies.app', 'https://arbitrum-one.rpc.sentio.xyz', 'https://rpc-arbitrum.blockmachine.io'] },
   base: { name: 'Base', id: 8453, coin: 'ETH', explorer: 'https://basescan.org', full: 4, opStack: true, rpcs: ['https://base-public.nodies.app', 'https://base.rpc.sentio.xyz', 'https://mainnet.base.org', 'https://rpc-base.blockmachine.io'] },
   optimism: { name: 'OP Mainnet', id: 10, coin: 'ETH', explorer: 'https://optimistic.etherscan.io', full: 3, opStack: true, rpcs: ['https://mainnet.optimism.io', 'https://optimism.rpc.sentio.xyz', 'https://rpc-optimism.blockmachine.io', 'https://optimism-public.nodies.app'] },
-  bnb: { name: 'BNB Smart Chain', id: 56, coin: 'BNB', explorer: 'https://bscscan.com', full: 4, rpcs: ['https://bsc-dataseed.bnbchain.org', 'https://bsc.nodereal.io', 'https://bsc.rpc.sentio.xyz', 'https://rpc-bsc.blockmachine.io'] }
+  bnb: { name: 'BNB Smart Chain', id: 56, coin: 'BNB', explorer: 'https://bscscan.com', full: 4, rpcs: ['https://bsc-dataseed.bnbchain.org', 'https://bsc.nodereal.io', 'https://bsc.rpc.sentio.xyz', 'https://rpc-bsc.blockmachine.io'] },
+  // A testnet: its coin is test ETH and it is never presented as Ethereum mainnet. The last node answers lookups but gave no receipt for old transactions when checked, so the first three are the ones with full history.
+  sepolia: { name: 'Sepolia', id: 11155111, coin: 'test ETH', explorer: 'https://sepolia.etherscan.io', full: 3, testnet: true, rpcs: ['https://ethereum-sepolia-public.nodies.app', 'https://sepolia.rpc.sentio.xyz', 'https://sepolia.drpc.org', 'https://ethereum-sepolia-rpc.publicnode.com'] }
 }
 // Contracts of well-known tokens, read from their issuers' or the chains' own pages on 26 December 2026: tether.to, the USDT0 deployments page, developers.circle.com and circle.com/blog, chainlog.skyeco.com, docs.wbtc.network, docs.arbitrum.io, docs.base.org, specs.optimism.io, Polygon's network file and the BNB Chain blog. A symbol proves nothing: any contract can call itself USDT.
 const BRIDGED = 'the bridged USDC.e, not issued by Circle', LISTED = Object.fromEntries(Object.entries({
@@ -19,7 +21,8 @@ const BRIDGED = 'the bridged USDC.e, not issued by Circle', LISTED = Object.from
   arbitrum: [['usdc', 6, '0xaf88d065e77c8cc2239327c5edb3a432268e5831'], ['usdc usdce', 6, '0xff970a61a04b1ca14834a43f5de4533ebddb5cc8', BRIDGED], ['usdt usdt0', 6, '0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9'], ['weth', 18, '0x82af49447d8a07e3bd95bd0d56f35241523fbab1']],
   base: [['usdc', 6, '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'], ['eurc', 6, '0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42'], ['weth', 18, '0x4200000000000000000000000000000000000006']],
   optimism: [['usdc', 6, '0x0b2c639c533813f4aa9d7837caf62653d097ff85'], ['usdc usdce', 6, '0x7f5c764cbc14f9669b88837ca1490cca17c31607', BRIDGED], ['usdt usdt0', 6, '0x01bff41798a0bcf287b996046ca68b395dbc1071'], ['weth', 18, '0x4200000000000000000000000000000000000006']],
-  bnb: [['wbnb', 18, '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c'], ['wbtc', 8, '0x39665e85a68a4d7328b8799135e2ff301a0ca86f']]
+  bnb: [['wbnb', 18, '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c'], ['wbtc', 8, '0x39665e85a68a4d7328b8799135e2ff301a0ca86f']],
+  sepolia: []
 }).map(([chain, list]) => [chain, new Map(list.map(([names, decimals, address, note]) => [address, { names: names.split(' '), symbol: names.split(' ')[0].toUpperCase(), decimals, note }]))]))
 const KNOWN = new Set(Object.values(LISTED).flatMap(m => [...m.values()].flatMap(t => t.names)))
 const plain = s => (s ?? '').normalize('NFKC').replace(/₮/g, 'T').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -27,12 +30,13 @@ const plain = s => (s ?? '').normalize('NFKC').replace(/₮/g, 'T').toLowerCase(
 const ALIAS = new Map(Object.entries({ usdt: 'tether tetherusd usdtether tetherusdt tetherusdollar', usdc: 'usdcoin circleusd circleusdc usdcoincircle', usdce: 'bridgedusdc usdcoinpos usdcoinbridged', usdt0: 'tether0', eurc: 'eurocoin circleeuro', weth: 'wrappedether wrappedethereum wrappedeth', dai: 'daistablecoin makerdai', usds: 'skydollar usdsstablecoin', wbtc: 'wrappedbitcoin wrappedbtc', wbnb: 'wrappedbnb', wpol: 'wrappedpol wrappedpolygon wmatic wrappedmatic' }).flatMap(([symbol, names]) => names.split(' ').map(n => [n, symbol])))
 const ticker = s => { const whole = plain(s), short = plain((s ?? '').replace(/\(.*?\)/g, '')); return ALIAS.get(whole) ?? ALIAS.get(short) ?? (KNOWN.has(short) ? short : whole) }
 const isCovered = c => Object.hasOwn(CHAINS, c), ALL = Object.keys(CHAINS), COVERED = ALL.map(c => CHAINS[c].name).join(', ')
-const OTHER_IDS = { 5: 'Goerli', 25: 'Cronos', 61: 'Ethereum Classic', 100: 'Gnosis', 130: 'Unichain', 204: 'opBNB', 250: 'Fantom', 324: 'zkSync Era', 1101: 'Polygon zkEVM', 42170: 'Arbitrum Nova', 43114: 'Avalanche', 59144: 'Linea', 80002: 'Polygon Amoy', 81457: 'Blast', 84532: 'Base Sepolia', 534352: 'Scroll', 11155111: 'Sepolia' }
+const OTHER_IDS = { 5: 'Goerli', 25: 'Cronos', 61: 'Ethereum Classic', 100: 'Gnosis', 130: 'Unichain', 204: 'opBNB', 250: 'Fantom', 324: 'zkSync Era', 1101: 'Polygon zkEVM', 42170: 'Arbitrum Nova', 43114: 'Avalanche', 59144: 'Linea', 80002: 'Polygon Amoy', 81457: 'Blast', 84532: 'Base Sepolia', 534352: 'Scroll' }
 
 // The covered chain a wording, a chain id or an explorer address stands for; null if it names none; any other chain keeps its own name.
 export function chainOf(text) {
   const n = text.toLowerCase().trim().replace(/^https?:\/\/(www\.)?/, '').replace(/[\s_-]+/g, ' ').replace(/^(on |the )+/, ''), id = n.match(/^(?:eip ?155:|chain ?(?:id)?[ :=#]*|id[ :=#]*)?(0x[0-9a-f]+|\d+)$/)
   if (id) return ALL.find(c => CHAINS[c].id === Number(id[1])) ?? OTHER_IDS[Number(id[1])] ?? `chain id ${Number(id[1])}`
+  if (/^(?:eth(?:ereum)?[ _-]*)?sepolia\b/.test(n)) return 'sepolia'
   if (/sepolia|goerli|holesky|hoodi|amoy|mumbai|nova\b|testnet|chapel|zkevm|classic|\betc\b|pow\b|opbnb|beacon chain|ropsten|rinkeby|kovan|mainnet beta/.test(n)) return text.trim()
   if (!n || /^(evm|any|all|auto|unknown|none|null|n\/?a|not (given|specified|stated)|unspecified|crypto|blockchain|chain|network)( (chain|network|blockchain|compatible))?$/.test(n)) return null
   if (/^(base|coinbase base)\b|basescan/.test(n)) return 'base'
@@ -51,7 +55,7 @@ export const pace = { next: 1000, again: 1000, confirm: 3000, doubt: 5000, settl
 // Each asker has a share of the queue, askers take turns, and a call whose time is up is dropped.
 const lanes = new Map(), QUEUE = 60, SHARE = 20, LOOKUPS = 120, LOOKUPS_EACH = 40, asker = new AsyncLocalStorage(), running = new Map()
 // A node that answers 401, 403 or 429 is left aside: for minutes, or for a short time if it answered just before. `most` calls fit in one request to a node, and `per` calls in so many ms to all chains of an operator.
-const aside = new Map(), lastAnswer = new Map(), LIMITS = [[/sentio/, { most: 5 }], [/blockvectra/, { most: 10, per: [18, 6000], spent: [] }], [/blockmachine/, { most: 20, per: [55, 60000], spent: [] }]]
+const aside = new Map(), lastAnswer = new Map(), LIMITS = [[/sentio/, { most: 5 }], [/blockvectra/, { most: 10, per: [18, 6000], spent: [] }], [/blockmachine/, { most: 20, per: [55, 60000], spent: [] }], [/drpc/, { most: 3 }]]
 class Aside extends SourceError {}
 const limitOf = url => LIMITS.find(([re]) => re.test(url))?.[1] ?? { most: 20 }
 function take(queue, most) {
@@ -205,7 +209,7 @@ function search(chains, hash, limit) {
 }
 // One caller may search every chain in full for UNKNOWN different hashes that nobody knows, each minute. A search takes its place when it starts and gives it back if the hash is known; one asked again keeps its place.
 // Past that two nodes per chain are asked at most, which finds a known hash but cannot rule one out. One or two named chains come first and do not count; the search of the others does.
-const strangers = new Map(), MINUTE = 60000, UNKNOWN = 20, CALLERS = 2000, CURBED = 'Too many unknown transaction hashes were asked just now, so this one was not searched for in full. Try again in a minute', PARTLY = 'The other chains were not searched in full, as too many unknown transaction hashes were asked just now.'
+const strangers = new Map(), MINUTE = 60000, UNKNOWN = 20, CALLERS = 2000, CURBED = 'Too many unknown transaction hashes were asked just now, so this one was not searched for in full. Try again in a minute', PARTLY = 'The other chains were not searched in full, as too many unknown transaction hashes were asked just now.', SEP_SKIPPED = 'Sepolia could not be checked just now, as too many unknown transaction hashes were asked.'
 // Whether one node knows the hash: the first of each chain or, a little later, the second, as the first can fail or be behind and a burst can fill the queue.
 const glance = memo(async hash => {
   const nodes = ALL.map(c => CHAINS[c].rpcs.filter(u => !(aside.get(u) > Date.now())))
@@ -215,13 +219,21 @@ const glance = memo(async hash => {
   return await peek(0) || new Promise(r => setTimeout(r, pace.again)).then(() => peek(1))
 }, 500, 10000)
 async function seek(hash, named) {
-  const hit = r => r.kind !== 'none' && r.kind !== 'down', near = named.length < 3 ? named : [], others = ALL.filter(c => !near.includes(c)), first = near.length ? await search(near, hash, 'first') : []
+  // Sepolia is searched when it is named, when Ethereum is named, or when no covered chain is named; in the last case, and for three or more named chains, only after the mainnet chains miss.
+  const hit = r => r.kind !== 'none' && r.kind !== 'down', near = named.length < 3 ? named : [], wantsTest = !named.length || named.includes('ethereum') || named.includes('sepolia'),
+    others = ALL.filter(c => !near.includes(c) && (wantsTest || !CHAINS[c].testnet)), first = near.length ? await search(near, hash, 'first') : []
   if (first.some(hit)) return { hits: first.filter(hit), misses: first.filter(r => !hit(r)) }
   const who = asker.getStore(), now = Date.now(), mine = strangers.get(who) ?? new Map(); for (const [h, at] of mine) if (at <= now - MINUTE) mine.delete(h)
-  const over = !mine.has(hash) && mine.size >= UNKNOWN; if (over && !await glance(hash)) return { hits: [], misses: first, curbed: true }
+  const over = !mine.has(hash) && mine.size >= UNKNOWN, testDue = wantsTest && !first.some(r => r.chain === 'sepolia')
+  if (over && !await glance(hash)) return { hits: [], misses: first, curbed: true, unchecked: testDue ? ['sepolia'] : [] }
   if (!over && typeof who !== 'symbol') { mine.set(hash, now); strangers.delete(who); strangers.set(who, mine); if (strangers.size > CALLERS) strangers.delete(strangers.keys().next().value) }
-  const rest = await search(others, hash, near.length ? 'rest' : 'first'), hits = rest.filter(hit); if (hits.length) mine.delete(hash)
-  return over && !hits.length ? { hits, misses: first, curbed: true } : { hits, misses: [...first, ...rest.filter(r => !hit(r))] }
+  let rest
+  if (!near.length && !named.includes('sepolia')) {
+    const main = await search(others.filter(c => c !== 'sepolia'), hash, 'first'), found = main.filter(hit)
+    rest = found.length || !wantsTest ? main : [...main, ...await search(['sepolia'], hash, 'first')]
+  } else rest = await search(others, hash, near.length ? 'rest' : 'first')
+  const hits = rest.filter(hit); if (hits.length) mine.delete(hash)
+  return over && !hits.length ? { hits, misses: first, curbed: true, unchecked: [] } : { hits, misses: [...first, ...rest.filter(r => !hit(r))] }
 }
 
 export function units(n, decimals) {
@@ -363,11 +375,25 @@ const money = (wei, coin, unit) => unit === 'wei' ? `${wei} wei (${units(wei, 18
 const amountOf = (t, chain) => `${t.amount} ${t.raw_units ? 'raw units of ' : ''}${t.symbol ?? 'an unnamed token'}${LISTED[chain].has(t.token) ? '' : ` (contract ${t.token})`}`
 const moved = (t, chain) => `${amountOf(t, chain)}${t.token_id !== undefined ? ` (NFT id ${t.token_id})` : ''} from ${t.from} to ${t.to}`
 
+// A hit found only on Sepolia is never shown as a mainnet transaction.
+const TESTNET_COIN = 'Sepolia is a test network: its coin is test ETH, not real ETH.', STATUS_WORD = { success: 'Confirmed', failed: 'Reverted', pending: 'Pending' }
+// The facts of one transaction in one sentence that opens with the word of its status field, for a caller who sent only the hash and reads the rest from the fields.
+function headline(x) {
+  const { fields: f, status, count: n } = x, one = x.hosts.length < 2, test = x.chain === 'sepolia'
+  const [word, verb] = { success: ['Confirmed', 'succeeded'], failed: ['Reverted', 'failed'], pending: ['Pending', 'is not in a block yet'] }[status]
+  const target = f.to ?? (f.contract_created ? `no address, as it created contract ${f.contract_created}` : 'no address, as it is a contract creation')
+  const place = test ? `on the Sepolia testnet, not on Ethereum mainnet,${f.block_number === null ? '' : ` in block ${f.block_number}`}${f.timestamp ? ` at ${when(f.timestamp)}` : ''}` : `on ${CHAINS[x.chain].name}${f.block_number === null ? '' : ` in block ${f.block_number}`}${f.timestamp ? ` at ${when(f.timestamp)}` : ''}`
+  const main = `${word}: the transaction ${verb} ${place}, from ${f.from} to ${target}, value ${money(x.wei, x.coin)}${status === 'failed' && x.wei ? ' (not moved)' : ''}.${test ? ` ${TESTNET_COIN}` : ''}`
+  return [main, x.told && x.cause, n ? `It holds ${n} token transfer${n > 1 ? 's' : ''}.` : '', x.unread ? `${x.unread} transfer event${x.unread > 1 ? 's' : ''} could not be read.` : '',
+    one && (status === 'pending' ? `It was seen pending by one node only (${host(x.hosts[0])}), so that is not confirmed.` : 'Only one node could confirm this.')].filter(Boolean).join(' ')
+}
 function summary(x, unit, short) {
-  const { fields: f, coin, fee } = x, list = f.token_transfers
+  const { fields: f, coin, fee } = x, list = f.token_transfers, test = x.chain === 'sepolia'
   const verb = { success: 'succeeded', failed: 'failed (reverted)', pending: 'is pending, not yet in a block' }[x.status]
   const target = f.to ?? (f.contract_created ? `no address, as it created contract ${f.contract_created}` : 'no address, as it is a contract creation')
-  const main = `Transaction ${f.tx_hash} on ${CHAINS[x.chain].name} ${verb}${f.block_number === null ? '' : ` in block ${f.block_number}`}${f.timestamp ? ` at ${when(f.timestamp)}` : ''}: value ${money(x.wei, coin, unit)}${x.status === 'failed' && x.wei ? ' (not moved)' : ''}, from ${f.from} to ${target}.`
+  const main = test
+    ? `${STATUS_WORD[x.status]}: transaction ${f.tx_hash} on the Sepolia testnet, not on Ethereum mainnet, ${verb}${f.block_number === null ? '' : ` in block ${f.block_number}`}${f.timestamp ? ` at ${when(f.timestamp)}` : ''}: value ${money(x.wei, coin, unit)}${x.status === 'failed' && x.wei ? ' (not moved)' : ''}, from ${f.from} to ${target}. ${TESTNET_COIN}`
+    : `Transaction ${f.tx_hash} on ${CHAINS[x.chain].name} ${verb}${f.block_number === null ? '' : ` in block ${f.block_number}`}${f.timestamp ? ` at ${when(f.timestamp)}` : ''}: value ${money(x.wei, coin, unit)}${x.status === 'failed' && x.wei ? ' (not moved)' : ''}, from ${f.from} to ${target}.`
   if (x.status === 'pending') return x.hosts.length > 1 ? main : `${main} It was seen pending by one node only (${host(x.hosts[0])}), so that is not confirmed.`
   const cost = fee ? `Fee paid ${money(fee.wei, coin, unit)}, gas used ${f.gas_used}${fee.note && !short ? ` (${fee.note})` : ''}.` : `Gas used ${f.gas_used}; the nodes do not give every part of the fee, so no total is stated.`
   const lone = x.hosts.length < 2 ? 'Only one node could confirm this.' : ''
@@ -492,7 +518,9 @@ const capped = x => x.status === 'pending' && Number(x.tx.type ?? 0) >= 2
 const wanted = value => /not.?found|not.*exist/i.test(value) ? 'not_found' : /(\bnot?\b|n't|never|without).*(fail|revert|error)/i.test(value) ? 'success' : /pend|unconfirm|not.*(confirmed|mined|included)/i.test(value) ? 'pending' : /fail|revert|unsuccess|error|not|n't|reject/i.test(value) ? 'failed' : /succe|complet|went|through|\bok\b|pass|finali|settl|execut|^(yes|true|done|valid)$/i.test(value) ? 'success' : /confirm|mined|includ/i.test(value) ? 'mined' : null
 // Whether a claim says that the transaction succeeded.
 const went = c => c.field === 'status' && { is: 'success', is_not: 'failed' }[c.op] === wanted(c.value)
-const NATIVE = { ETH: /^(eth|ethers?|ethereum|native)$/, POL: /^(pol|matic|polygon|native)$/, BNB: /^(bnb|binancecoin|native)$/ }, ownCoin = (u, coin) => u.trim() === 'Ξ' || NATIVE[coin].test(plain(u))
+const NATIVE = { ETH: /^(eth|ethers?|ethereum|native)$/, POL: /^(pol|matic|polygon|native)$/, BNB: /^(bnb|binancecoin|native)$/ }
+const nativeOf = coin => NATIVE[coin === 'test ETH' ? 'ETH' : coin]
+const ownCoin = (u, coin) => u.trim() === 'Ξ' || (coin === 'test ETH' ? NATIVE.ETH.test(plain(u).replace(/^(test|sepolia)/, '')) : NATIVE[coin].test(plain(u)))
 const coinUnit = u => /gwei/i.test(u ?? '') ? 'gwei' : /wei/i.test(u ?? '') ? 'wei' : 'coin', whole = v => WALLET.test(v.trim())
 // A payment that no contract code took part in: it used the bare 21000 gas, so nothing moved but its own value.
 const bare = x => x.status === 'success' && x.tx.input === '0x' && Number(x.receipt.gasUsed) === 21000
@@ -536,7 +564,7 @@ function judgeToken(c, x, f) {
   const [t] = mine, v = !c.amount ? 'yes' : t && !t.raw_units && said.length && !/\d\s*(k|m|mil|mln|million|thousand)\b/i.test(c.amount) ? weigh(BigInt(t.amount.replace('.', '')), t.amount.split('.')[1]?.length ?? 0, said, f.exact ? 'exactly' : 'is') : 'no'
   const ok = v === 'yes' && t && (mine.length === 1 || !c.amount) && mine.every(t => /[1-9]/.test(t.amount) && t.token_id === undefined && (!symbol || here.has(t.token))) && x.count === list.length && !x.unread || null, shown = [mine, alike, list].find(l => l.length) ?? [], note = here.get(shown[0]?.token)?.note
   return { ok, read: ok && said.as, text: [shown.length ? `it moved ${shown.slice(0, 3).map(t => moved(t, x.chain)).join(', ')}${shown.length > 3 ? ` and ${shown.length - 3} more` : ''}${note ? ` (${note})` : ''}${mine.length ? eitherWay([c.amount, c.symbol].filter(Boolean).join(' '), v) : ''}` : 'its logs show no token transfer that could be read',
-    symbol && KNOWN.has(symbol) && shown === mine && !here.has(t.token) && 'that contract only gives itself that name and is not among the official ones listed here', symbol && NATIVE[x.coin].test(symbol) && `in the coin itself the value is ${units(x.wei, 18)} ${x.coin}`].filter(Boolean).join('; ') }
+    symbol && KNOWN.has(symbol) && shown === mine && !here.has(t.token) && 'that contract only gives itself that name and is not among the official ones listed here', symbol && nativeOf(x.coin).test(symbol) && `in the coin itself the value is ${units(x.wei, 18)} ${x.coin}`].filter(Boolean).join('; ') }
 }
 
 // What a wallet named in the question does in a transaction, or only where its address stands: a spender or a smart account has a part that no transfer shows. Null if it is nowhere. An address that is nearly all zeros cannot be told from padding.
@@ -609,20 +637,20 @@ async function look(f) {
   if (!good.length) return invalid(`"${bad}" is not a transaction hash${/^0x[0-9a-f]{40}$/.test(bad) ? ' but an address' : ''}: a hash is 0x followed by exactly 64 hexadecimal characters${/^0x[0-9a-f]+$/.test(bad) ? `, and this has ${bad.length - 2}` : ''}.`, ['a valid transaction hash'])
 
   const views = await Promise.all(good.slice(0, 4).map(async hash => {
-    const { hits, misses, curbed } = await seek(hash, covered); if (curbed && !misses.length) return { hash, lost: `${CURBED}${named.length ? '' : ', or name the chain'}.` }
+    const { hits, misses, curbed, unchecked } = await seek(hash, covered); if (curbed && !misses.length) return { hash, lost: `${CURBED}${named.length ? '' : ', or name the chain'}.` }
     const hit = hits.find(r => r.kind === 'mined' && r.outcome) ?? hits.find(r => r.kind === 'pending') ?? hits[0]
-    return hit?.kind === 'pending' || hit?.outcome ? { hash, x: await view(hit), also: hits.filter(r => r !== hit), misses } : { hash, lost: lost(hash, hit, misses) + (curbed ? ` ${PARTLY}` : ''), nowhere: !hit && misses.every(r => r.kind === 'none') && misses }
+    return hit?.kind === 'pending' || hit?.outcome ? { hash, x: await view(hit), also: hits.filter(r => r !== hit), misses } : { hash, lost: lost(hash, hit, misses) + (curbed ? ` ${PARTLY}` : '') + (unchecked?.length ? ` ${SEP_SKIPPED}` : ''), nowhere: !hit && !unchecked?.length && misses.every(r => r.kind === 'none') && misses }
   }))
-  const [first] = views, { x } = first, unit = f.unit, brief = v => v.lost ?? summary(v.x, unit, true), many = views.length > 1, tag = v => many ? ` (${v.hash.slice(0, 10)}…)` : ''
+  const [first] = views, { x } = first, unit = f.unit, brief = v => v.lost ?? summary(v.x, unit, true), many = views.length > 1, plainly = f.plain && !many, tag = v => many ? ` (${v.hash.slice(0, 10)}…)` : ''
   // With several transactions, those that did not go through are named first.
   const fallen = many && views.filter(v => v.x?.status !== 'success' || v.x.broken).map(v => `${v.hash.slice(0, 10)}… ${v.x?.broken ? `succeeded itself, but ${v.x.broken}` : v.x ? { failed: 'failed and moved nothing', pending: 'is still pending' }[v.x.status] : v.nowhere ? 'was not found' : 'could not be settled'}`).join(', '), opening = fallen ? `Transaction ${fallen}.` : ''
   if (strange && !covered.length) return unknown(`${strange} is not covered, so nothing was looked up there. Chains covered: ${COVERED}. ${views.map(v => v.x ? `The hash does exist on ${CHAINS[v.x.chain].name}: ${brief(v)}` : v.lost).join(' ')}`, [`a data source for ${strange}`])
-  if (first.nowhere && !strange) return answered([opening, ...views.map(brief)].filter(Boolean).join(' '), { tx_hash: first.hash, status: 'not_found', ...Object.fromEntries(fields.slice(2).map(k => [k, null])) }, new Date().toISOString(), `read from ${first.nowhere.flatMap(r => r.hosts).map(host).join(', ')}`)
+  if (first.nowhere && !strange) return answered(plainly ? `Not found: n${first.lost.slice(1)}` : [opening, ...views.map(brief)].filter(Boolean).join(' '), { tx_hash: first.hash, status: 'not_found', ...Object.fromEntries(fields.slice(2).map(k => [k, null])) }, new Date().toISOString(), `read from ${first.nowhere.flatMap(r => r.hosts).map(host).join(', ')}`)
   if (!x) return unknown([opening, ...views.map(brief)].filter(Boolean).join(' '), ['a transaction that the nodes can read'])
 
   // A chain that was named and does not hold the transaction may be the other end of a bridge, so it is never a plain no.
   const apart = covered.filter(c => !views.some(v => v.x?.chain === c)), on = [...new Set(views.map(v => v.x && CHAINS[v.x.chain].name).filter(Boolean))].join(' and ')
-  const strayed = apart.length ? `This transaction is on ${on}${covered.includes(x.chain) ? '' : `; it ${first.misses.some(r => apart.includes(r.chain) && r.kind === 'none') ? 'was not found' : 'could not be checked'} on ${apart.map(c => CHAINS[c].name).join(' or ')}`}. An arrival on another chain would be a different transaction.` : ''
+  const strayed = apart.length ? `This transaction is on ${x.chain === 'sepolia' ? 'the Sepolia testnet, not on Ethereum mainnet' : on}${covered.includes(x.chain) ? '' : `; it ${first.misses.some(r => apart.includes(r.chain) && r.kind === 'none') ? 'was not found' : 'could not be checked'} on ${apart.map(c => CHAINS[c].name).join(' or ')}`}. An arrival on another chain would be a different transaction.` : ''
   // With several transactions, a claim that names none of them is held against each. An amount may then be a sum, and is not judged.
   const doubtful = f.seen?.partless.get(f.key), unsure = c => doubtful && [c.value, c.from, c.to].some(v => v?.trim().toLowerCase() === doubtful)
   const settle = (c, go) => {
@@ -637,15 +665,17 @@ async function look(f) {
   const found = !bad && !f.short && !f.lost && !strayed && good.length <= 4 && views.every(v => v.x?.hosts.length > 1 && !v.also.length && !v.x.broken), denied = checks.filter(c => c.ok === false && !checks.some(d => d.ok && d.field === c.field))
   const stood = v => v.x.status === 'success' || (checks.some(c => c.field === 'status' && (!c.hash || clean(c.hash) === v.hash)) && !f.token_claims.length && !f.claims.some(c => c.field === 'value'))
   const extra = f.left || why || aside.length || strange || f.unit === 'dollar' || (many && f.compare.length) || f.asks.some(a => NOT_HELD[a])
-  const verdict = !checks.length || !found || f.timed ? '' : denied.length ? 'No' : !extra && checks.every(c => c.ok) && views.every(stood) ? 'Yes' : ''
+  // A Sepolia transaction is never given as a plain Yes or No to a question that may be about Ethereum mainnet.
+  const verdict = !checks.length || !found || f.timed || views.some(v => v.x?.chain === 'sepolia') ? '' : denied.length ? 'No' : !extra && checks.every(c => c.ok) && views.every(stood) ? 'Yes' : ''
   // What is wrong comes before what is right.
   const reads = [...new Set(checks.filter(c => c.read).map(c => `reading ${c.read}`))], still = !many && !f.claims.some(c => c.field === 'status') && (x.broken ? `the transaction itself succeeded, but ${x.broken}` : checks.length && { failed: 'the transaction failed and moved nothing', pending: 'the transaction is still pending and has moved nothing yet' }[x.status])
   const spoken = [verdict && fallen, still, ...checks.toSorted((a, b) => denied.includes(b) - denied.includes(a)).map(c => c.text + (verdict === 'No' && denied.includes(c) ? c.not + (c.read ? ` (reading ${c.read})` : '') : ''))].filter(Boolean).join('; ')
   const times = f.timed ? views.filter(v => v.x).map(({ hash, x }) => `${many ? `Transaction ${hash.slice(0, 10)}…` : 'It'} ${x.fields.timestamp ? `was mined at ${when(x.fields.timestamp)}` : x.status === 'pending' ? 'is not in a block yet, so it has no time' : 'was mined at a time that could not be read'}.`) : []
-  const lead = verdict ? `${[verdict, ...(verdict === 'Yes' ? reads : [])].join(', ')}: ${spoken}.` : [opening, strayed, ...times, spoken && `${spoken[0].toUpperCase()}${spoken.slice(1)}.`, !f.timed && checks.some(c => f.lost || c.field !== 'status') && 'Whether that matches the question is not judged here.'].filter(Boolean).join(' ')
+  const restLead = [opening, !plainly && strayed, ...times, spoken && `${spoken[0].toUpperCase()}${spoken.slice(1)}.`, !f.timed && checks.some(c => f.lost || c.field !== 'status') && 'Whether that matches the question is not judged here.'].filter(Boolean).join(' ')
+  const lead = verdict ? `${[verdict, ...(verdict === 'Yes' ? reads : [])].join(', ')}: ${spoken}.` : !many && x.chain === 'sepolia' && restLead ? `${STATUS_WORD[x.status]}: ${restLead}` : restLead
   const out = (field, key, test) => checks.some(c => c[key]) || (f.asks.includes(field) && views.some(v => v.x && test(v.x)))
   const unseen = [out('value', 'hidden', x => inner(x) || (!x.wei && x.status !== 'failed')) && `${x.coin} moved`, out('contract_created', 'made', x => !x.fields.contract_created && inner(x)) && 'A contract created'].filter(Boolean).map(what => `${what} inside a contract call is not visible here.`)
-  const answer = [lead, ...causes, ...aside.slice(0, 5), aside.length > 5 ? `${aside.length - 5} more addresses named are not described.` : '', many && views[1].x ? versus(x, views[1].x) : '', ...(many ? views.map(brief) : [...lines(why ? f.asks.filter(a => a !== 'failure_reason' || x.status !== 'failed') : f.asks, x, unit), ...unseen, summary(causes.length ? { ...x, told: false } : x, unit)]), ...(many ? unseen : []), f.short ? 'Another hash or address in the question was not looked up.' : '',
+  const answer = [lead, ...causes, ...aside.slice(0, 5), aside.length > 5 ? `${aside.length - 5} more addresses named are not described.` : '', many && views[1].x ? versus(x, views[1].x) : '', ...(many ? views.map(brief) : [...lines(why ? f.asks.filter(a => a !== 'failure_reason' || x.status !== 'failed') : f.asks, x, unit), ...unseen, plainly ? headline(x) : summary(causes.length ? { ...x, told: false } : x, unit), plainly && strayed]), ...(many ? unseen : []), f.short ? 'Another hash or address in the question was not looked up.' : '',
     first.also.length ? `The same hash also exists on ${names(first.also)}, because the transaction was signed for no particular chain.` : '', bad ? `"${bad}" is not a valid hash and was not looked up.` : '',
     good.length > 4 ? `Only the first 4 of ${good.length} hashes were looked up.` : '', strange ? `${strange} is not covered.` : '', ...Object.keys(NOT_HELD).filter(a => f.asks.includes(a) || (a === 'dollar_value' && unit === 'dollar')).map(a => NOT_HELD[a])].filter(Boolean).join(' ')
   const { block_number: block, timestamp } = x.fields
@@ -657,7 +687,7 @@ export const fields = ['tx_hash', 'status', 'from', 'to', 'block_number', 'value
 const text = v => typeof v === 'number' ? String(v) : typeof v === 'string' && v.trim() ? v.trim() : null
 export function direct(b) {
   const given = text(b.tx_hash)?.slice(0, 300), chain = text(b.chain)?.slice(0, 300); if (!given) return null
-  return { topic: 'transaction', tx_hashes: given.match(/(?<![0-9a-z])(?:https?:\/\/\S*?)?0x[0-9a-f]{64}(?![0-9a-z])/gi) ?? [given], chains: chain ? [chain] : [], asks: [], unit: 'none', claims: [], token_claims: [], wallets: [], compare: [] }
+  return { topic: 'transaction', plain: true, tx_hashes: given.match(/(?<![0-9a-z])(?:https?:\/\/\S*?)?0x[0-9a-f]{64}(?![0-9a-z])/gi) ?? [given], chains: chain ? [chain] : [], asks: [], unit: 'none', claims: [], token_claims: [], wallets: [], compare: [] }
 }
 
 // Whether an amount too long for a floating-point number stands in the text, digit for digit, with any separators.
@@ -695,7 +725,7 @@ export const tx = {
   check: (raw, q) => {
     const f = cut(raw), seen = askedIn(q); seen.timed ||= aboutTime(f); seen.mined ||= f.claims.some(c => c.field === 'status' && wanted(c.value) === 'mined')
     const h = [...f.tx_hashes, ...f.claims.map(c => c.tx_hash), ...f.token_claims.map(c => c.tx_hash)].find(x => x !== null && !inText(x, q)); if (h) return `"${h}" is not in the question`
-    const said = { ethereum: /eth|mainnet|\bl1\b|\b1\b|erc/i, polygon: /polygon|matic|\bpol\b|137|0x89/i, arbitrum: /\barb|42161|0xa4b1/i, base: /base|8453|0x2105/i, optimism: /\bop|\b10\b|0xa\b/i, bnb: /bnb|bsc|binance|bep|\b56\b|0x38/i }
+    const said = { ethereum: /eth|mainnet|\bl1\b|\b1\b|erc/i, polygon: /polygon|matic|\bpol\b|137|0x89/i, arbitrum: /\barb|42161|0xa4b1/i, base: /base|8453|0x2105/i, optimism: /\bop|\b10\b|0xa\b/i, bnb: /bnb|bsc|binance|bep|\b56\b|0x38/i, sepolia: /sepolia|11155111|0xaa36a7/i }
     const c = f.chains.find(x => !(isCovered(chainOf(x)) ? said[chainOf(x)].test(q) : inText(x, q))); if (c) return `chain ${c} is not in the question`
     const { placed, loose } = walletsOf(f), known = new Set([...placed, ...loose]), left = [...new Set(q.match(/(?<![0-9a-z])0x[0-9a-f]{40}(?![0-9a-z])/gi))].find(w => !known.has(w.toLowerCase())); if (left) return `${left} was left out`
     const w = [...new Set(f.wallets)].find(x => !inText(x, q)); if (w) return `"${w}" is not in the question`

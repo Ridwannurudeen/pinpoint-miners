@@ -387,7 +387,8 @@ async function run(f) {
   if (gone) parts.push(x.r.failed ? `No, the ${x.ask.type} lookup of ${x.ask.shownAs} failed with ${x.r.failed}: ${x.r.why}. Its mail security cannot be judged from that.` : `No, ${x.ask.shownAs} does not exist in public DNS (NXDOMAIN), so the ${x.ask.type} lookup failed.`)
   else if (x) {
     const { ask, r } = x, ok = `the ${ask.type} lookup of ${ask.shownAs} succeeded (NOERROR)`
-    const looked = `${ok} with ${r.records.length ? `${r.records.length} ${ask.type} record${r.records.length > 1 ? 's' : ''}: ${shown(r.records.toSorted((a, b) => /^"v=(?:spf1|DMARC1)/i.test(b) - /^"v=(?:spf1|DMARC1)/i.test(a)))}` : `no ${ask.type} record`}.`
+    // The TXT records of a domain are mostly proofs of ownership for other services. The SPF record among them is quoted with the verdict.
+    const looked = `${ok} with ${r.records.length ? `${r.records.length} ${ask.type} record${r.records.length > 1 ? 's' : ''}${ask.type === 'TXT' && x.base === ask.name ? '' : `: ${shown(r.records)}`}` : `no ${ask.type} record`}.`
     // The verdict on what one reading claims. It opens the answer only if every reading leads to the same.
     const verdict = list => { const oks = list.map(c => weigh(c, x).ok); return !oks.length ? null : oks.every(o => o) ? 'Yes' : oks.every(o => o === false) ? 'No' : oks.every(o => o === null) ? 'Not known' : 'In part' }
     const covers = x.dmarc.policy && asksCoverage(q), partly = covers && (x.dmarc.pct < 100 || x.dmarc.test)
@@ -398,7 +399,7 @@ async function run(f) {
       parts.push(`${lead ? `${lead}, for` : 'For'} ${ask.shownAs}: ${facts.join('; ')}.`)
     } else if (!asks_about_message) {
       if (dkimFirst) parts.push(`For ${ask.shownAs}, ${x.dkim.text}.`)
-      if (record_type) parts.push(`Yes, ${looked}`)
+      if (record_type) parts.push(record_type.toUpperCase() === 'DMARC' && x.dmarc.policy ? `Yes, the DMARC record that applies to ${ask.shownAs} is "${x.dmarc.text}".` : `Yes, ${looked}`)
     }
     if (h && !parts.includes(said)) parts.push(said)
     parts.push(summary(x, askedDkim || dkimFirst))
@@ -415,10 +416,10 @@ async function run(f) {
   if (not_covered.length) parts.push(`Not covered by this service: ${list(not_covered.slice(0, 8).map(short))}.`)
 
   return answered(parts.join(' '), {
-    lookup_ok: x ? !x.r.failed && x.r.status === 'NOERROR' : null, domain: x?.ask.given ?? null, record_type: x?.ask.type ?? null, records: x?.r.records ?? null, mx: x?.mx ?? null,
+    lookup_ok: x ? !x.r.failed && x.r.status === 'NOERROR' : null, domain: x?.ask.given ?? null, record_type: x?.ask.type ?? null,
     spf: x?.spf?.text ?? null, spf_valid: x?.spf?.valid ?? null, spf_lookups: x?.spf?.partial && x.spf.lookups <= 10 ? null : x?.spf?.lookups ?? null, dmarc: x?.dmarc?.text ?? null, dmarc_policy: x?.dmarc?.policy ?? null,
     dkim_selector: x?.dkim ? dkim_selector ?? x.ask.name.match(/^(.+)\._domainkey\./)?.[1] ?? null : null, dkim_found: x?.dkim?.found ?? null,
-    protection: x?.protection ?? null, header_findings: h?.findings ?? null, spoofing_suspected: h?.suspected ?? null, missing: left
+    protection: x?.protection ?? null, header_findings: h?.findings ?? null, spoofing_suspected: h?.suspected ?? null, mx: x?.mx ?? null, records: x?.r.records ?? null, missing: left
   }, new Date().toISOString(), x ? (x.r.failed ? 'DNS lookup at public resolvers' : `DNS lookup at ${list(x.r.by)}`) : 'the supplied headers')
 }
 

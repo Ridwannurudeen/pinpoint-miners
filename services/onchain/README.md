@@ -47,8 +47,8 @@ curl -s https://miners.gudman.xyz/onchain -H 'content-type: application/json' -d
 |---|---|
 | Unseen questions, first try, 26 December 2026 | **9 of 9 right (with hashprice and cve: 25 of 30, previous version 13 of 30)** |
 | Previous version, an earlier test the same day | 16 right, 1 partly right, 1 wrong of 18 other questions |
-| Telegraph's own validation | Inconclusive: Telegraph asked 0 questions. This is not a pass |
-| Telegraph score, read on 26 December | 0.9375 in epoch 283, rank 1. From 0.9141 to 0.9996 over 5 scored epochs. Scores change every epoch |
+| Telegraph's own validation | Inconclusive on 25 December: Telegraph asked 0 questions. This is not a pass |
+| Telegraph score, read on 30 December | 0.572 in epoch 310, rank 10. From 0 to 0.9996 over 30 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. Faults corrected after the new test were checked on the same questions, so only the first try is given here.

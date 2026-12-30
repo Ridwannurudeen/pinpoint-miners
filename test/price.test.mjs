@@ -48,13 +48,16 @@ test('ticker, name and pair give one price, from venues that are listed', async 
   for (const s of ['BTC', 'btc', '$BTC', 'Bitcoin', 'BTC/USD', 'btc-usdt', 'BTCUSDT', 'Bitcoin (BTC)', 'BTC (Bitcoin)', 'XBT/USD']) { const r = await of(s); assert.deepEqual([r.status, r.price_usd, r.symbol, r.name], ['answered', 100010, 'BTC', 'Bitcoin'], s) }
   const r = await of('BTC')
   assert.deepEqual(r.venues.map(v => v.venue), ['Hyperliquid oracle', 'Chainlink on Polygon', 'Binance', 'Coinbase', 'Kraken'])
-  assert.deepEqual(r.venues.find(v => v.venue === 'Binance').price, 99999.9)
+  assert.deepEqual(r.venues.find(v => v.venue === 'Binance').usd, 99999.9)
   assert.ok(r.venues.every(v => v.pair && Date.parse(v.time)) && r.spread_percent < 0.2)
-  assert.match(r.answer, /^\$100,010\.00 is the current price of Bitcoin \(BTC\), from 5 venues.*USDT pairs were converted at \$0\.9990/)
+  assert.match(r.answer, /^100010 US dollars is the current price of Bitcoin \(BTC\), from 5 venues.*USDT pairs were converted at 0\.9990 US dollars/)
   assert.equal(Object.keys(r).find(k => fields.includes(k)), 'price_usd'); assert.match(r.source, /CoinLore/)
 })
 
-test('thousands of a small coin are taken apart', async () => { const r = await of('SHIB'); assert.ok(Math.abs(r.price_usd / 0.00001 - 1) < 0.001); assert.match(r.answer, /^\$0\.00001 /) })
+test('the price stands in the answer digit for digit as in its field', async () => {
+  for (const name of ['BTC', 'ETH', 'SHIB']) { const r = await of(name), said = r.answer.split(' ')[0]; assert.equal(Number(said), r.price_usd); assert.match(said, /^[\d.]+$/); assert.doesNotMatch(r.answer, /\$/); assert.ok(r.venues.every(v => v.usd > 0 && !('price' in v))) }
+})
+test('thousands of a small coin are taken apart', async () => { const r = await of('SHIB'); assert.ok(Math.abs(r.price_usd / 0.00001 - 1) < 0.001); assert.match(r.answer, /^0\.0000099999\d+ US dollars /) })
 
 test('any one source may be missing', async () => {
   for (const [host, n] of [['api.coinlore.net', 2], ['api.hyperliquid.xyz', 4], ['chain', 4]]) { shift += 3600000; down = new Set([host]); const r = await of('BTC'); assert.equal(r.status, 'answered', host); assert.ok(Math.abs(r.price_usd / 100000 - 1) < 0.002, host); assert.equal(r.venues.length, n, host) }
@@ -120,17 +123,17 @@ test('wrapped and staked tokens have their own price', async () => {
 
 test('a stated price gets a yes or a no', async () => {
   const say = async (figure, compare, more) => (await put('BTC', { claim: { figure, compare }, ...more })).answer
-  assert.match(await say(90000, 'above'), /^Yes, it is above 90000: \$100,010/); assert.match(await say(120000, 'above'), /^No, it is not above 120000: /)
+  assert.match(await say(90000, 'above'), /^Yes, it is above 90000: 100010 US dollars/); assert.match(await say(120000, 'above'), /^No, it is not above 120000: /)
   assert.match(await say(100500, 'equal'), /^Yes, 100500 is right to within 1%.*counts as right if it is within 1%/); assert.match(await say(110000, 'equal'), /^No, 110000 is 10% too high/)
-  assert.match(await say(40000, 'above', { amount: 0.5 }), /^Yes, it is above 40000: 0\.5 BTC is worth \$50,005\.00 now/)
+  assert.match(await say(40000, 'above', { amount: 0.5 }), /^Yes, it is above 40000: 0\.5 BTC is worth 50005 US dollars now/)
 })
 
 test('amounts, several assets and other currencies', async () => {
   let r = await put('ETH', { amount: 2.5 }); assert.deepEqual([r.price_usd, r.value_usd, r.amount], [4000.5, 10001.25, 2.5])
   assert.equal((await put('ETH', { amount: -1 })).status, 'invalid_input')
-  r = await of('BTC, ETH, NOSUCH'); assert.equal(r.price_usd, 100010); assert.equal(r.prices.length, 2); assert.match(r.answer, /^Current prices: Bitcoin \(BTC\) \$100,010\.00, Ethereum \(ETH\) \$4,000\.50\..*"NOSUCH" is not/)
+  r = await of('BTC, ETH, NOSUCH'); assert.equal(r.price_usd, 100010); assert.equal(r.prices.length, 2); assert.match(r.answer, /^Current prices: Bitcoin \(BTC\) 100010 US dollars, Ethereum \(ETH\) 4000\.5 US dollars\..*"NOSUCH" is not/)
   assert.match((await of('SOL/EUR')).answer, /in US dollars, not EUR/)
-  r = await price.run({ topic: 'current_price', assets: [{ name: 'BTC', amount: null, claim: null }], money: 'euros', more: true }); assert.match(r.answer, /^\$100,010.*not euros\..*outside this service/)
+  r = await price.run({ topic: 'current_price', assets: [{ name: 'BTC', amount: null, claim: null }], money: 'euros', more: true }); assert.match(r.answer, /^100010 US dollars.*not euros\..*outside this service/)
 })
 
 test('what is not a current price is refused', async () => {
@@ -164,7 +167,7 @@ test('a price without a usable time does not count', async () => {
   try { assert.equal((await of('STETH')).status, 'cannot_determine') } finally { Date.prototype.toISOString = usual }
 })
 
-test('nothing costs nothing', async () => { assert.match((await put('ETH', { amount: 0 })).answer, /worth \$0(\.00)? now/) })
+test('nothing costs nothing', async () => { assert.match((await put('ETH', { amount: 0 })).answer, /worth 0 US dollars now/) })
 
 test('a name in another script counts only if the sources confirm what it stands for', async () => {
   for (const [name, known, symbol] of [['ビットコイン', 'Bitcoin (BTC)', 'BTC'], ['以太坊', 'Ethereum (ETH)', 'ETH'], ['리플', 'XRP (XRP)', 'XRP'], ['Биткоин', 'Bitcoin (BTC)', 'BTC'], ['بيتكوين', 'Bitcoin (BTC)', 'BTC'], ['ビットコイン/USD', 'Bitcoin (BTC)', 'BTC'], ['币安人生', null, '币安人生'], ['比特币', 'Bitcoin (BTC)', 'BTC']]) {
@@ -189,8 +192,8 @@ test('no price is given for an asset that is only guessed at', async () => {
 test('no yes or no where the figure does not allow one', async () => {
   assert.match((await put('BTC', { claim: { figure: 100000, compare: 'above' } })).answer, /^Too close to call, as 100000 lies between/)
   const r = await price.run({ topic: 'current_price', assets: [{ name: 'BTC', known: null, amount: null, claim: { figure: 90000, compare: 'above' } }], money: 'euros', more: false })
-  assert.match(r.answer, /^\$100,010.*not euros, so the stated figure was not checked/)
-  assert.match((await put('BTC/EUR', { claim: { figure: 90000, compare: 'above' } })).answer, /^\$100,010/)
+  assert.match(r.answer, /^100010 US dollars.*not euros, so the stated figure was not checked/)
+  assert.match((await put('BTC/EUR', { claim: { figure: 90000, compare: 'above' } })).answer, /^100010 US dollars/)
 })
 
 // One claim as the readers would report it, through the same steps as in reader.mjs.
@@ -214,7 +217,7 @@ test('a price stated in cents is judged in dollars, however it was read', async 
 })
 
 test('cents of another currency are not judged in dollars', async () => {
-  for (const said of ['12 euro cents', '12 eurocents', '12 pence', '12 öre', '12 Rappen']) for (const figure of [12, 0.12]) assert.match((await read(`Is Polygon above ${said}?`, 'Polygon', figure, 'above')).answer, /^\$0\.5 .*so the stated figure was not checked/, said)
+  for (const said of ['12 euro cents', '12 eurocents', '12 pence', '12 öre', '12 Rappen']) for (const figure of [12, 0.12]) assert.match((await read(`Is Polygon above ${said}?`, 'Polygon', figure, 'above')).answer, /^0\.5 US dollars .*so the stated figure was not checked/, said)
 })
 
 test('a figure written once in cents and once in dollars is taken only where it is clear', async () => {

@@ -2,7 +2,7 @@
 
 Ranks up to 100 CVEs by what to fix first, from three public facts: known exploitation, the chance of exploitation and the severity score. It gives the figures and a reason for each place.
 
-`POST https://miners.gudman.xyz/triage` | **Live, not registered as a Miner yet** | Intent `VULNERABILITY_TRIAGE_GENERAL` | Telegraph testnet
+`POST https://miners.gudman.xyz/triage` | Miner [7342](https://devnode.telegraphprotocol.com/api/miners/7342) | Intent `VULNERABILITY_TRIAGE_GENERAL` | Telegraph testnet
 
 ## Try it
 
@@ -48,8 +48,8 @@ curl -s https://miners.gudman.xyz/triage -H 'content-type: application/json' -d 
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 9 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 10 of 10 and 2 of 2 on the second set |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 4 of 4, on 27 December |
+| Telegraph score, read on 30 December | 0.0345 in epoch 310, rank 10. From 0 to 0.9998 over 14 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -71,8 +71,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code reads CISA's catalogue, the EPSS file and the NVD records from local copies, and asks NVD directly if there is no fresh copy. The rule, stated in every reply: known exploited first, then EPSS of at least 0.10 with CVSS of at least 7.0, then either one, then the rest. No model is involved when `cve_id` is sent.
 
 - Source: [src/triage.mjs](../../src/triage.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `a3783d8843a9332d81bb3bfa33835fd36cf3458e390610dc48cdba9e860ce4e8`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs triage`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `a3783d8843a9332d81bb3bfa33835fd36cf3458e390610dc48cdba9e860ce4e8`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs triage`
 
 ## Data sources
 

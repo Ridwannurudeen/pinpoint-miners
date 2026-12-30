@@ -2,7 +2,7 @@
 
 Converts an amount between two national currencies at the mid-market rate, with the rate, its date, and whether it is live. If a currency name can mean several currencies, it asks.
 
-`POST https://miners.gudman.xyz/convert` | **Live, not registered as a Miner yet** | Intent `CURRENCY_EXCHANGE_CONVERT` | Telegraph testnet
+`POST https://miners.gudman.xyz/convert` | Miner [7344](https://devnode.telegraphprotocol.com/api/miners/7344) | Intent `CURRENCY_EXCHANGE_CONVERT` | Telegraph testnet
 
 ## Try it
 
@@ -50,8 +50,8 @@ curl -s https://miners.gudman.xyz/convert -H 'content-type: application/json' -d
 | Our exam, 26 December 2026, on the server, after fixes | 20 of 20 questions, 5 of 5 failure cases |
 | Second set, the same day, after fixes | 9 of 10, 2 of 2 |
 | First try, with two stand-in models as readers | 9 of 10 and 2 of 2 on the second set |
-| Telegraph's own validation | None: the service is not registered yet |
-| Telegraph score, read on 26 December | None yet |
+| Telegraph's own validation | Approved, 2 of 2, on 27 December |
+| Telegraph score, read on 30 December | 0.64 in epoch 309, rank 28. From 0 to 1 over 16 scored epochs. Scores change every epoch |
 | Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime) |
 
 We wrote the questions and the expected answers ourselves, and judged the replies ourselves. **Faults found on these questions were fixed before the two runs on the server, so those are not first-try figures.**
@@ -73,8 +73,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 Code reads Chainlink market feeds on Polygon for 19 currencies and daily rates for the others, and compares the sources. If they are more than 3% apart, it gives no figure. No model is involved when the fields are sent. It shares its engine with the exchange rates of the [euro](../fx-eur/README.md), [krona](../fx-sek/README.md) and [Canadian dollar](../fx-cad/README.md).
 
 - Source: [src/convert.mjs](../../src/convert.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
-- Published miner file: [miner.yaml](miner.yaml), SHA-256 `75a5479cdf55344ee3fd19750dba7404b19cc9a78c6bdb3abc3327d0d04c8a13`.
-- Check the hash, a known answer and a refusal, from the top folder: `node check.mjs convert`
+- Registered miner file: [miner.yaml](miner.yaml), SHA-256 `75a5479cdf55344ee3fd19750dba7404b19cc9a78c6bdb3abc3327d0d04c8a13`.
+- Check the hash, activation, a known answer and a refusal, from the top folder: `node check.mjs convert`
 
 ## Data sources
 
