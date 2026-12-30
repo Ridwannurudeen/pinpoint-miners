@@ -1,6 +1,6 @@
 # Blind tests of the five newest services
 
-Patch, temperature, macro, registry and supply were tested in four rounds on 28 and 29 December 2026. Each round used new questions, written before the service was asked, in the mix of plain fields, plain words, awkward wording, a yes/no claim, a false claim and an impossible or ambiguous case. The service ran as a local copy of the code, not on the public server. Every reply was then checked by us against a public source fetched after the reply. The faults each round found were fixed afterwards, so each round is a first try on the code of that day, and the next round is on newer code.
+Patch, temperature, macro, registry and supply were tested in four rounds on 28 and 29 December 2026. Each round used new questions, written before the service was asked, in the mix of plain fields, plain words, awkward wording, a yes/no claim, a false claim and an impossible or ambiguous case. The service ran as a private test copy on our server, reached over an SSH tunnel, not at the public address. Every reply was then checked by us against a public source fetched after the reply. The faults each round found were fixed afterwards, so each round is a first try on the code of that day, and the next round is on newer code.
 
 | Round | Date | Patch | Temperature | Macro | Registry | Supply |
 |---|---|---|---|---|---|---|

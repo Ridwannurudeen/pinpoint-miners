@@ -50,9 +50,9 @@ curl -s https://miners.gudman.xyz/patch -H 'content-type: application/json' -d '
 |---|---|
 | Telegraph's own validation | Approved, 4 of 5, on 29 December. The record on the node does not show which question failed |
 | Telegraph score, read on 30 December | 0.0013 in epoch 310, rank 9. From 0 to 0.9901 over 6 scored epochs. Scores change every epoch |
-| Uptime | Not in the [public check](https://github.com/Ridwannurudeen/pinpoint-uptime) yet |
+| Uptime | [Public check](https://github.com/Ridwannurudeen/pinpoint-uptime), since 30 December 2026 |
 
-Our own blind tests, on a local copy of the code, with ten or twelve new questions each, written before the service was asked. We wrote the questions and judged every reply against a public source fetched after the reply. These are first tries: the faults they found were fixed afterwards.
+Our own blind tests, on a private test copy on our server, not at the public address, with ten or twelve new questions each, written before the service was asked. We wrote the questions and judged every reply against a public source fetched after the reply. These are first tries: the faults they found were fixed afterwards.
 
 | Test | Right | What was wrong |
 |---|---|---|

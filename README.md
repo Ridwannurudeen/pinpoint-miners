@@ -4,6 +4,8 @@ A team wants to forecast CO2. Tested on randomly shuffled weeks, its random fore
 
 Pinpoint is nineteen live services for questions where a confident wrong answer costs money. Each answer names its source and date. When a fact is missing, they are built to say so and give no verdict. All nineteen are registered as Miners on the Telegraph testnet, under 21 ids: the dollar rate has one for each of three currencies. Telegraph's record of each is public; `node check.mjs` reads all 21.
 
+[Demo video](https://miners.gudman.xyz/demo.mp4)
+
 **How good are they?** On 62 unseen questions, five of the first six services got **47 right at the first try**. The version before got 24. The eight services of 26 December did better in our exam, but only after we had fixed faults found on the same questions. The five newest were tested in blind rounds of 10 to 12 new questions; their first tries ranged from 1 of 10 to 11 of 12 (see their pages). We wrote and judged all questions ourselves. Of the 21 Miners, 17 are approved by Telegraph and 4 are inconclusive, which is not a pass: sanctions, invoice, onchain and hashprice. One approval, for the Canadian dollar, rests on liveness only: Telegraph checked that the service replied. Telegraph's scores are not a measure of quality; several of ours are 0 in the latest epoch.
 
 **Try one now. No key, no install:**
@@ -56,7 +58,7 @@ These are **not** first-try figures. The first tries that we have are on each pa
 | [**Company registry lookup**](services/registry/README.md) | Looks up a company in the GLEIF LEI records: legal name, LEI, status, jurisdiction, address, incorporation date. A name that fits several companies gets the candidates | 10 and 10 of 10 | Approved, 4 of 4, 29 December | [7690](https://devnode.telegraphprotocol.com/api/miners/7690) |
 | [**Token supply**](services/supply/README.md) | Gives the total supply of an ERC-20 token at a stated block on 17 EVM chains, of Solana tokens and of native coins such as Bitcoin, with the burn-address balances | 6, 8, 6 and 11 of 12 | Approved, 5 of 5, 29 December | [7691](https://devnode.telegraphprotocol.com/api/miners/7691) |
 
-The blind rounds were run on a local copy of the code on 28 and 29 December; each fault they found was fixed afterwards. The latest changes to each service were not tested blind. [Questions, replies and findings](test-files/new-services/README.md).
+The blind rounds were run on a private test copy on our server, not at the public address, on 28 and 29 December; each fault they found was fixed afterwards. The latest changes to each service were not tested blind. [Questions, replies and findings](test-files/new-services/README.md).
 
 ## Evidence
 
@@ -66,9 +68,9 @@ The blind rounds were run on a local copy of the code on 28 and 29 December; eac
 - **Five newest:** four blind rounds on 28 and 29 December, 10 to 12 new questions per service and round, each reply checked against a public source. Patch 1, 8 and 10 of 10; temperature 9 and 10 of 10; macro 9 and 10 of 10; registry 10 and 10 of 10; supply 6, 8, 6 of 10 and 11 of 12.
 - **Our questions and expected answers** are in [test-files](test-files/), with the saved results. Replies are included only where they were saved. You can test any service yourself; direct calls are free.
 - **Telegraph's scores**, read on 30 December: sanctions 0.5 (epoch 310, rank 27), invoice 0.0067 (epoch 309, rank 1), regression 0.996 (epoch 310, rank 1), onchain 0.572 (epoch 310, rank 10), cve 1 (epoch 310, rank 17), hashprice 0.5607 (epoch 308, rank 4), dns 0 (epoch 310, rank 32), email 0.8848 (epoch 310, rank 5), triage 0.0345 (epoch 310, rank 10), cert 1 (epoch 310, rank 23), convert 0.64 (epoch 309, rank 28), fx-eur 0.71 (epoch 307, rank 36), fx-sek 0.97 (epoch 308, rank 19), fx-cad none yet, price 0.98 (epoch 308, rank 26), tx 0.5 (epoch 310, rank 18), patch 0.0013 (epoch 310, rank 9), temperature 0.775 (epoch 310, rank 11), macro 0 (epoch 310, rank 24), registry 0 (epoch 310, rank 24), supply 0 (epoch 310, rank 8). They change a lot from epoch to epoch; each page gives the range.
-- **Uptime:** a [public check](https://github.com/Ridwannurudeen/pinpoint-uptime) on GitHub's servers asks 14 of the 19 services a question with a known answer. The five newest (patch, temperature, macro, registry, supply) are not in it yet. GitHub skips many of its scheduled runs; the summary counts the gaps.
+- **Uptime:** a [public check](https://github.com/Ridwannurudeen/pinpoint-uptime) on GitHub's servers asks all 19 services, under their 21 ids, a question with a known answer. The five newest (patch, temperature, macro, registry, supply) were added on 30 December 2026 and have few checks so far. GitHub skips many of its scheduled runs; the summary counts the gaps.
 - **Real use:** [two worked cases](mission18/README.md). All 18 requests, with receipts, gave the expected answer; 15 were answered by our regression and cve services. We sent all of them, all to the version before 26 December, 14:27 UTC, so this is not independent demand.
-- **Four more paid requests**, with receipts: to [sanctions, onchain and invoice](evidence/paid-2026-12-26.json) on 26 December at 17:59 UTC, with staged examples, and to [hashprice](evidence/paid-2026-12-27.json) on 27 December. We sent them ourselves.
+- **More paid requests**, with receipts: four to [sanctions, onchain and invoice](evidence/paid-2026-12-26.json) on 26 December at 17:59 UTC, with staged examples, and to [hashprice](evidence/paid-2026-12-27.json) on 27 December; and [further paid requests](evidence/paid-2026-12-29.json) on 29 December to newer services. We sent them ourselves.
 - **Check it yourself:** `node check.mjs` tests every service against the live network: file hash, activation, a known answer and a refusal. Node 22 or later, nothing to install. On 30 December all 21 passed.
 
 ## Limits
@@ -111,7 +113,7 @@ Free text needs at least one model key: copy `.env.example` to `.env`. The direc
 | [src/](src/), [test/](test/) | The code that runs on the server, and its tests. `server.mjs` and `direct.mjs` are the server's, without the route of a service that Telegraph rejected. `sanctions.mjs` and `regression.mjs` are the versions released on 26 December; see below |
 | [CONTRACT.md](CONTRACT.md) | Every field and status |
 | [mission18/](mission18/) | The two worked cases, with code, data and receipts |
-| [evidence/](evidence/) | Four paid requests with receipts |
+| [evidence/](evidence/) | Paid requests with receipts: four on 26 and 27 December, and further requests on 29 December |
 | [test-files/](test-files/) | Questions, expected answers and saved results |
 | [inventory.json](inventory.json) | Ids, Intents, file hashes and validation records of all 21 Miners |
 | [SOURCES.md](SOURCES.md) | Data sources and notices |
