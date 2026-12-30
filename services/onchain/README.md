@@ -63,12 +63,12 @@ Through Telegraph: [one paid request with its receipt](../../evidence/paid-2026-
 ## Limits
 
 - Native coin only, no tokens.
-- If only one node answers in time, the figure rests on that node; `confirmed_by` is then 1.
+- If only one node answers in time, the figure rests on that node; `confirmed_by` is then 1. Old-block Ethereum answers can be confirmed by one source: when only one archive node replies in time, the answer rests on it. In tests on 30 December 2026 some Ethereum answers had one confirming source, with the same value.
 - Reading free text costs money, so it stops at $1 of model cost per day, or at 2,000 questions per caller per day. A question that needs a model then gets HTTP 429.
 
 ## How it works
 
-Code asks several public archive nodes. If two that answer disagree, the service says so and gives no figure. `confirmed_by` says how many agreed. No model is involved when the fields are sent.
+Code asks public nodes and compares their answers. A second node has 4 seconds to confirm or contradict the first. If two that answer disagree, the service says so and gives no figure. If no second node answers in time, the figure rests on the first and `confirmed_by` is 1. `confirmed_by` says how many agreed. No model is involved when the fields are sent.
 
 - Source: [src/onchain.mjs](../../src/onchain.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
 - Registered miner file: [miner.yaml](miner.yaml), SHA-256 `ca1379870c5fe97893aa047ad23f505d3089e7ec59dd3bbc5b4208fc251fef76`.
@@ -76,4 +76,6 @@ Code asks several public archive nodes. If two that answer disagree, the service
 
 ## Data sources
 
-- Public blockchain nodes. Listed in the source file. Free endpoints with no promised availability; their terms for this use are not confirmed.
+- Public nodes for balances and transaction counts. On Ethereum: dRPC, MEV Blocker (`rpc.mevblocker.io`), BlastAPI, PublicNode and BlockVectra. On Polygon PoS: dRPC, QuickNode (`rpc-mainnet.matic.quiknode.pro`), PublicNode and BlockVectra. On Arbitrum One: BlastAPI, Arbitrum (`arb1.arbitrum.io/rpc`), Nodies, PublicNode and BlockVectra. The source file lists them.
+- As we read their terms, PublicNode, BlockVectra and Nodies allow automated use. PublicNode and BlockVectra serve recent state only: PublicNode asks for a personal token for archive requests and BlockVectra keeps the most recent 1000 blocks. Old-block state is served by archive nodes: dRPC, MEV Blocker and BlastAPI on Ethereum; dRPC and QuickNode on Polygon PoS; BlastAPI and Nodies on Arbitrum One.
+- dRPC's terms limit use to personal use unless one represents an entity; it is kept for old-block state because no keyless provider with confirmed terms serves archive state there. Permission for MEV Blocker, BlastAPI, QuickNode and the Arbitrum public endpoint is not confirmed. BlastAPI's site says it is deprecated and its products are no longer available; its endpoints still answered on 30 December 2026.

@@ -63,7 +63,8 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 ## Limits
 
 - Six chains only.
-- It rests on free public nodes, some of them meant for light use, so it can be slow or unable to answer at busy times.
+- It rests on free public nodes, so it can be slow or unable to answer at busy times.
+- A not-found answer on Polygon PoS or OP Mainnet rests on two full-history nodes; if one of them is unavailable, the answer is `cannot_determine`.
 - Coins that a contract moves while it runs (internal transfers) are not visible. Token transfers are read from the receipt.
 - A transaction sent seconds ago may not have reached the nodes yet.
 - One caller can have 20 unknown hashes a minute searched in full on every chain. A search of one or two named chains is not limited.
@@ -71,7 +72,7 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 
 ## How it works
 
-Code reads the transaction and its receipt from public nodes and looks for a second node that agrees; `source` names them. It says `not_found` only if at least two nodes with the full history of every chain searched do not know the hash. If the nodes cannot be read, it says that instead. No model is involved when `tx_hash` is sent alone or with `chain`.
+Code reads the transaction and its receipt from public nodes and looks for a second node that agrees; `source` names them. It says `not_found` only if enough full-history nodes of every chain searched do not know the hash: three on Ethereum, Arbitrum One, Base, BNB Smart Chain and Sepolia, and two on Polygon PoS and OP Mainnet. If one of the two full-history nodes on Polygon PoS or OP Mainnet is unavailable, an unknown hash there becomes `cannot_determine`. If the nodes cannot be read, it says that instead. No model is involved when `tx_hash` is sent alone or with `chain`.
 
 - Source: [src/tx.mjs](../../src/tx.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
 - Registered miner file: [miner.yaml](miner.yaml), SHA-256 `f723d6607e73a534a338b9a4f7fdd66a14e83fcbc3932288bcca2f4b5825f10a`.
@@ -79,4 +80,4 @@ Code reads the transaction and its receipt from public nodes and looks for a sec
 
 ## Data sources
 
-- Public nodes for transactions. Nodies, BlockMachine, BlockVectra, Sentio, PublicNode, NodeReal, BNB Chain, and the public endpoints of Arbitrum, Base and OP Mainnet; the source file lists them. As we read their terms, [Nodies](https://www.nodies.app/terms-of-use), [BlockMachine](https://blockmachine.io/terms) (light use) and [BlockVectra](https://blockvectra.com/en/terms/) allow this use. For Sentio, Arbitrum, Base and OP Mainnet it is not confirmed; Base and Optimism call their public endpoints unsuitable for production.
+- Public nodes for transactions. Nodies, Sentio, PublicNode, BlockVectra, NodeReal, BNB Chain, and the public endpoints of Arbitrum, Base and OP Mainnet; the source file lists them. As we read their terms, [Nodies](https://www.nodies.app/terms-of-use), [PublicNode](https://www.publicnode.com/terms) and [BlockVectra](https://blockvectra.com/en/terms/) allow this use. Permission for Sentio, NodeReal, BNB Chain, Arbitrum, Base and OP Mainnet is not confirmed; Base and Optimism call their public endpoints unsuitable for production. Three full-history nodes answer on Ethereum, Arbitrum One, Base, BNB Smart Chain and Sepolia; two on Polygon PoS and OP Mainnet. PublicNode is lookup-only on Polygon PoS and Sepolia (it forgets old transactions), BlockVectra is lookup-only on BNB Smart Chain, and Nodies is lookup-only on OP Mainnet.

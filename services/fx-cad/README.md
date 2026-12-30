@@ -71,7 +71,7 @@ We wrote the questions and the expected answers ourselves, and judged the replie
 
 ## How it works
 
-Code reads a Chainlink market feed on Polygon, for which two public nodes must report the same figure, and compares it with daily rates. If the sources are more than 3% apart, it gives no figure. No model is involved when `currency` is sent. The [euro](../fx-eur/README.md), [krona](../fx-sek/README.md) and [Canadian dollar](../fx-cad/README.md) rates and [currency conversion](../convert/README.md) share one engine.
+Code reads a Chainlink market feed on Polygon, for which two of three public nodes must report the same figure, and compares it with daily rates. If the sources are more than 3% apart, it gives no figure. No model is involved when `currency` is sent. The [euro](../fx-eur/README.md), [krona](../fx-sek/README.md) and [Canadian dollar](../fx-cad/README.md) rates and [currency conversion](../convert/README.md) share one engine.
 
 - Source: [src/fx.mjs](../../src/fx.mjs). All fields: [CONTRACT.md](../../CONTRACT.md).
 - Registered miner file: [miner.yaml](miner.yaml), SHA-256 `e955d8fa7f5040dfa5f04a49e5270f1381e7dd97140511f731aa5bd5bfb6748f`.
@@ -80,7 +80,7 @@ Code reads a Chainlink market feed on Polygon, for which two public nodes must r
 ## Data sources
 
 - [Chainlink data feeds](https://data.chain.link/). Read from public chains. Whether Chainlink's terms allow this use is not confirmed.
-- Public blockchain nodes. Listed in the source file. Free endpoints with no promised availability; their terms for this use are not confirmed.
+- Public blockchain nodes on Polygon: PublicNode, BlockVectra and `rpc-mainnet.matic.quiknode.pro` (QuickNode). Two of the three must report the same Chainlink round before it is used. As we read their terms, PublicNode and BlockVectra allow this use; QuickNode's terms require an account for its products and do not state permission for the public endpoint.
 - [currency-api](https://github.com/fawazahmed0/exchange-api). Daily rates, used as a cross-check and for currencies without a market feed. CC0 1.0.
 - [Frankfurter](https://frankfurter.dev). Central-bank rates, used as a cross-check and for past dates. Its site allows commercial use, paid products included.
 - [European Central Bank euro reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html). Source: ECB, for past dates only, read through Frankfurter. The rates can be had free of charge from the ECB's website.

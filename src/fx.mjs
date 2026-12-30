@@ -74,7 +74,9 @@ export const FEEDS = {
   BRL: ['0xB90DA3ff54C3ED09115abf6FbA0Ff4645586af2c', 0.3], ILS: ['0x8d5eB34C509261533235b91350d359EdcB969D33', 0.3], TRY: ['0xd78325DcA0F90F0FFe53cCeA1B02Bb12E1bf8FdB', 0.3],
   KRW: ['0x24B820870F726dA9B0D83B0B28a93885061dbF50', 0.3], PHP: ['0x218231089Bebb2A31970c3b77E96eCfb3BA006D1', 0.1], IDR: ['0x80a5cb83ce268Ed11a6EFC4bBF0beC39dF35Db21', 0.3], COP: ['0xfAA9147190c2C2cc5B8387B4f49016bDB3380572', 0.3]
 }
-const NODES = ['https://polygon.drpc.org', 'https://polygon.gateway.tenderly.co', 'https://nodes.sequence.app/polygon', 'https://rpc-mainnet.matic.quiknode.pro']
+// PublicNode (publicnode.com/terms, Automated Access) and BlockVectra (blockvectra.com/en/terms, sections 14 and 22)
+// allow automated use without a key; the Polygon endpoint already listed is kept as the third node.
+const NODES = ['https://polygon-bor-rpc.publicnode.com', 'https://api.blockvectra.com/v1/polygon_mainnet/public', 'https://rpc-mainnet.matic.quiknode.pro']
 // Currencies with a fixed official rate to one that has a feed.
 const PEG = { XOF: ['EUR', 655.957], XAF: ['EUR', 655.957], KMF: ['EUR', 491.96775], XPF: ['EUR', 1000 / 8.38], BAM: ['EUR', 1.95583], CVE: ['EUR', 110.265], GIP: ['GBP', 1], FKP: ['GBP', 1], SHP: ['GBP', 1], JEP: ['GBP', 1], GGP: ['GBP', 1], IMP: ['GBP', 1], BND: ['SGD', 1] }
 const FEED_AGE = 26 * HOUR, TABLE_AGE = 6 * DAY, APART = 0.03

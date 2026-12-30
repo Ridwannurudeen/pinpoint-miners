@@ -28,10 +28,12 @@ const oracle = memo(async () => {
   return { at, prices }
 }, 1, 5000)
 
+// PublicNode (publicnode.com/terms, Automated Access) and BlockVectra (blockvectra.com/en/terms, sections 14 and 22)
+// allow automated use without a key; the official BNB Chain and Arbitrum endpoints already listed are kept.
 const RPCS = {
-  Polygon: ['https://polygon.drpc.org', 'https://polygon.gateway.tenderly.co', 'https://nodes.sequence.app/polygon'],
-  'BNB Chain': ['https://bsc.drpc.org', 'https://bsc-dataseed.bnbchain.org', 'https://nodes.sequence.app/bsc'],
-  Arbitrum: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum.gateway.tenderly.co', 'https://nodes.sequence.app/arbitrum']
+  Polygon: ['https://polygon-bor-rpc.publicnode.com', 'https://api.blockvectra.com/v1/polygon_mainnet/public'],
+  'BNB Chain': ['https://bsc-dataseed.bnbchain.org', 'https://bsc-rpc.publicnode.com', 'https://api.blockvectra.com/v1/bsc_mainnet/public'],
+  Arbitrum: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-rpc.publicnode.com', 'https://api.blockvectra.com/v1/arb_mainnet/public']
 }
 // Chainlink price contracts against the US dollar, with `decimals` decimals. `beat` is the longest time in seconds between two updates, `live` marks those that follow the price to within half a percent or better at least every 15 minutes. The others are renewed whenever the price moves by half a percent, so they can confirm a price, however old, but do not set it.
 const FEEDS = Object.fromEntries([

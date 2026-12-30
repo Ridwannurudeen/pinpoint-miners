@@ -4,15 +4,22 @@ import { getJson, memo, invalid, unknown, answered, SourceError } from './lib.mj
 import { S, inText, numberInText, blockNumber } from './reader.mjs'
 
 // The first `full` nodes keep the whole history, shown with transactions from early, middle and recent blocks; the rest forget old ones, so their "unknown" proves nothing.
+// BlockMachine was removed because its terms allow internal or personal use only. Polygon PoS and OP Mainnet are left
+// with two full-history nodes each: no other keyless provider whose terms confirm automated use keeps their old
+// transactions, so "not found" there rests on two full nodes instead of three. Ethereum, Arbitrum One, Base, BNB Smart
+// Chain and Sepolia still have three. PublicNode and BlockVectra now have confirmed automated-use terms (publicnode.com/terms,
+// blockvectra.com/en/terms sections 14 and 22); on Polygon PublicNode is a lookup node that forgets old transactions,
+// on BNB Smart Chain BlockVectra replaces BlockMachine as the fourth, lookup-only node, and on Sepolia BlockVectra takes
+// the third full slot that dRPC held.
 const CHAINS = {
-  ethereum: { name: 'Ethereum', id: 1, coin: 'ETH', explorer: 'https://etherscan.io', full: 3, rpcs: ['https://ethereum-public.nodies.app', 'https://mainnet.rpc.sentio.xyz', 'https://rpc-eth.blockmachine.io', 'https://ethereum-rpc.publicnode.com'] },
-  polygon: { name: 'Polygon PoS', id: 137, coin: 'POL', explorer: 'https://polygonscan.com', full: 3, rpcs: ['https://matic.rpc.sentio.xyz', 'https://api.blockvectra.com/v1/polygon_mainnet/public', 'https://rpc-polygon.blockmachine.io'] },
-  arbitrum: { name: 'Arbitrum One', id: 42161, coin: 'ETH', explorer: 'https://arbiscan.io', full: 4, rpcs: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-public.nodies.app', 'https://arbitrum-one.rpc.sentio.xyz', 'https://rpc-arbitrum.blockmachine.io'] },
-  base: { name: 'Base', id: 8453, coin: 'ETH', explorer: 'https://basescan.org', full: 4, opStack: true, rpcs: ['https://base-public.nodies.app', 'https://base.rpc.sentio.xyz', 'https://mainnet.base.org', 'https://rpc-base.blockmachine.io'] },
-  optimism: { name: 'OP Mainnet', id: 10, coin: 'ETH', explorer: 'https://optimistic.etherscan.io', full: 3, opStack: true, rpcs: ['https://mainnet.optimism.io', 'https://optimism.rpc.sentio.xyz', 'https://rpc-optimism.blockmachine.io', 'https://optimism-public.nodies.app'] },
-  bnb: { name: 'BNB Smart Chain', id: 56, coin: 'BNB', explorer: 'https://bscscan.com', full: 4, rpcs: ['https://bsc-dataseed.bnbchain.org', 'https://bsc.nodereal.io', 'https://bsc.rpc.sentio.xyz', 'https://rpc-bsc.blockmachine.io'] },
+  ethereum: { name: 'Ethereum', id: 1, coin: 'ETH', explorer: 'https://etherscan.io', full: 3, rpcs: ['https://ethereum-public.nodies.app', 'https://mainnet.rpc.sentio.xyz', 'https://ethereum-rpc.publicnode.com'] },
+  polygon: { name: 'Polygon PoS', id: 137, coin: 'POL', explorer: 'https://polygonscan.com', full: 2, rpcs: ['https://matic.rpc.sentio.xyz', 'https://api.blockvectra.com/v1/polygon_mainnet/public', 'https://polygon-bor-rpc.publicnode.com'] },
+  arbitrum: { name: 'Arbitrum One', id: 42161, coin: 'ETH', explorer: 'https://arbiscan.io', full: 3, rpcs: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-public.nodies.app', 'https://arbitrum-one.rpc.sentio.xyz'] },
+  base: { name: 'Base', id: 8453, coin: 'ETH', explorer: 'https://basescan.org', full: 3, opStack: true, rpcs: ['https://base-public.nodies.app', 'https://base.rpc.sentio.xyz', 'https://mainnet.base.org'] },
+  optimism: { name: 'OP Mainnet', id: 10, coin: 'ETH', explorer: 'https://optimistic.etherscan.io', full: 2, opStack: true, rpcs: ['https://mainnet.optimism.io', 'https://optimism.rpc.sentio.xyz', 'https://optimism-public.nodies.app'] },
+  bnb: { name: 'BNB Smart Chain', id: 56, coin: 'BNB', explorer: 'https://bscscan.com', full: 3, rpcs: ['https://bsc-dataseed.bnbchain.org', 'https://bsc.nodereal.io', 'https://bsc.rpc.sentio.xyz', 'https://api.blockvectra.com/v1/bsc_mainnet/public'] },
   // A testnet: its coin is test ETH and it is never presented as Ethereum mainnet. The last node answers lookups but gave no receipt for old transactions when checked, so the first three are the ones with full history.
-  sepolia: { name: 'Sepolia', id: 11155111, coin: 'test ETH', explorer: 'https://sepolia.etherscan.io', full: 3, testnet: true, rpcs: ['https://ethereum-sepolia-public.nodies.app', 'https://sepolia.rpc.sentio.xyz', 'https://sepolia.drpc.org', 'https://ethereum-sepolia-rpc.publicnode.com'] }
+  sepolia: { name: 'Sepolia', id: 11155111, coin: 'test ETH', explorer: 'https://sepolia.etherscan.io', full: 3, testnet: true, rpcs: ['https://ethereum-sepolia-public.nodies.app', 'https://sepolia.rpc.sentio.xyz', 'https://api.blockvectra.com/v1/eth_sepolia/public', 'https://ethereum-sepolia-rpc.publicnode.com'] }
 }
 // Contracts of well-known tokens, read from their issuers' or the chains' own pages on 26 December 2026: tether.to, the USDT0 deployments page, developers.circle.com and circle.com/blog, chainlog.skyeco.com, docs.wbtc.network, docs.arbitrum.io, docs.base.org, specs.optimism.io, Polygon's network file and the BNB Chain blog. A symbol proves nothing: any contract can call itself USDT.
 const BRIDGED = 'the bridged USDC.e, not issued by Circle', LISTED = Object.fromEntries(Object.entries({
@@ -55,7 +62,7 @@ export const pace = { next: 1000, again: 1000, confirm: 3000, doubt: 5000, settl
 // Each asker has a share of the queue, askers take turns, and a call whose time is up is dropped.
 const lanes = new Map(), QUEUE = 60, SHARE = 20, LOOKUPS = 120, LOOKUPS_EACH = 40, asker = new AsyncLocalStorage(), running = new Map()
 // A node that answers 401, 403 or 429 is left aside: for minutes, or for a short time if it answered just before. `most` calls fit in one request to a node, and `per` calls in so many ms to all chains of an operator.
-const aside = new Map(), lastAnswer = new Map(), LIMITS = [[/sentio/, { most: 5 }], [/blockvectra/, { most: 10, per: [18, 6000], spent: [] }], [/blockmachine/, { most: 20, per: [55, 60000], spent: [] }], [/drpc/, { most: 3 }]]
+const aside = new Map(), lastAnswer = new Map(), LIMITS = [[/sentio/, { most: 5 }], [/blockvectra/, { most: 10, per: [18, 6000], spent: [] }]]
 class Aside extends SourceError {}
 const limitOf = url => LIMITS.find(([re]) => re.test(url))?.[1] ?? { most: 20 }
 function take(queue, most) {
@@ -86,7 +93,7 @@ async function send(url, calls) {
   return calls.map((_, i) => r.find(x => x.id === i) ?? { error: { message: 'no result' } })
 }
 
-// BlockMachine allows 60 calls a minute without a key and BlockVectra 3 a second; past that the other nodes carry on.
+// BlockVectra allows 3 calls a second (18 in 6 seconds, at most 10 in one request); past that the other nodes carry on.
 const sparing = url => Boolean(limitOf(url).per)
 function call(url, calls, wait) {
   const { most, per, spent } = limitOf(url)
@@ -617,7 +624,7 @@ function lost(hash, hit, misses) {
   if (hit?.kind === 'conflict') return `Nodes for ${name} disagree about ${hash} (${hit.hosts.map(host).join(', ')}), so nothing is stated about it.`
   if (hit?.kind === 'no_receipt') return `Transaction ${hash} is in ${name} block ${hit.block}, but no node gave its receipt, so whether it succeeded is not known.`
   if (hit) return `Transaction ${hash} is in ${name} block ${Number(hit.receipt.blockNumber)}, from ${hit.tx.from} to ${hit.tx.to || 'a new contract'}, value ${units(BigInt(hit.tx.value), 18)} ${CHAINS[hit.chain].coin}. Whether it succeeded cannot be known from its receipt: receipts before the Byzantium fork (block 4370000) carry no status, and it used its whole gas limit and left no logs, as a failed one would.`
-  const parts = [none.length && `No transaction ${hash} was found on ${names(none)}: at least two nodes with the full history of each chain do not know it.${none.some(r => r.hosts.length < 3) ? ' A very recent transaction may not have reached them yet.' : ''}`, down.length && `${names(down)} could not be checked just now, as too few nodes replied, so transaction ${hash} may still exist there.`].filter(Boolean)
+  const parts = [none.length && `No transaction ${hash} was found on ${names(none)}: at least two nodes with the full history of each chain do not know it.${none.some(r => r.hosts.length < CHAINS[r.chain].full) ? ' A very recent transaction may not have reached them yet.' : ''}`, down.length && `${names(down)} could not be checked just now, as too few nodes replied, so transaction ${hash} may still exist there.`].filter(Boolean)
   // The chain that was asked about comes first.
   return (misses[0].kind === 'down' ? parts.reverse() : parts).join(' ')
 }

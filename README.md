@@ -79,7 +79,7 @@ The blind rounds were run on a local copy of the code on 28 and 29 December; eac
 - One server, one operator. Testnet only, $0.01 in test USDC per request through Telegraph.
 - The dns, email, triage and cert services were reviewed by reading the code; they have not had a full security test.
 - Known faults are on each page. The ones to know first: temperature for a city is a model estimate, not a thermometer reading; macro gives annual figures that are a year old or more; registry knows only entities that have an LEI; supply has one provider, not two, on nine of its 17 chains, and reads some native coins from a market-data aggregator; patch relies on GitHub's limit of 60 unauthenticated requests an hour; the fx page for the Canadian dollar rests on a liveness check.
-- Some data providers' terms are not confirmed, and for some we found that they restrict this use. See [SOURCES.md](SOURCES.md).
+- Some data providers' terms are not confirmed, and some restrict this use. dRPC, kept only for old-block state in onchain and supply, limits use to personal use unless one represents an entity. BlastAPI's site says it is deprecated. See [SOURCES.md](SOURCES.md).
 
 ## How it works
 

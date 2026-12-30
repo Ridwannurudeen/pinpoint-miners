@@ -1,10 +1,16 @@
 import { getJson, memo, invalid, unknown, answered, judge, SourceError } from './lib.mjs'
 import { S, CLAIM, CLAIM_GUIDE, inText, numberInText, blockNumber } from './reader.mjs'
 
+// PublicNode (publicnode.com/terms, Automated Access) and BlockVectra (blockvectra.com/en/terms, sections 14 and 22) allow
+// automated use without a key, but only serve recent state (PublicNode asks for a personal token for archive requests,
+// BlockVectra keeps the most recent 1000 blocks), so they confirm recent blocks and the nodes already listed cover older
+// ones. dRPC is kept because no keyless provider with confirmed terms serves Polygon PoS state at old blocks (PublicNode
+// needs a token for archive data, BlockVectra keeps recent state, Nodies asks for a paid plan on Polygon), so it is still
+// needed for two sources to agree on a past block there.
 const CHAINS = {
-  ethereum: { coin: 'ETH', explorer: 'https://etherscan.io', rpcs: ['https://eth.drpc.org', 'https://mainnet.gateway.tenderly.co', 'https://rpc.mevblocker.io', 'https://eth-mainnet.public.blastapi.io', 'https://nodes.sequence.app/mainnet'] },
-  polygon: { coin: 'POL', explorer: 'https://polygonscan.com', rpcs: ['https://polygon.drpc.org', 'https://polygon.gateway.tenderly.co', 'https://nodes.sequence.app/polygon', 'https://rpc-mainnet.matic.quiknode.pro'] },
-  arbitrum: { coin: 'ETH', explorer: 'https://arbiscan.io', rpcs: ['https://arbitrum-one.public.blastapi.io', 'https://arb1.arbitrum.io/rpc', 'https://arbitrum.gateway.tenderly.co', 'https://nodes.sequence.app/arbitrum', 'https://arbitrum-one-public.nodies.app'] }
+  ethereum: { coin: 'ETH', explorer: 'https://etherscan.io', rpcs: ['https://eth.drpc.org', 'https://rpc.mevblocker.io', 'https://eth-mainnet.public.blastapi.io', 'https://ethereum-rpc.publicnode.com', 'https://api.blockvectra.com/v1/eth_mainnet/public'] },
+  polygon: { coin: 'POL', explorer: 'https://polygonscan.com', rpcs: ['https://polygon.drpc.org', 'https://rpc-mainnet.matic.quiknode.pro', 'https://polygon-bor-rpc.publicnode.com', 'https://api.blockvectra.com/v1/polygon_mainnet/public'] },
+  arbitrum: { coin: 'ETH', explorer: 'https://arbiscan.io', rpcs: ['https://arbitrum-one.public.blastapi.io', 'https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-public.nodies.app', 'https://arbitrum-one-rpc.publicnode.com', 'https://api.blockvectra.com/v1/arb_mainnet/public'] }
 }
 
 // The chain a wording such as "Polygon PoS", "matic network" or "mainnet" stands for; test networks and other chains keep their own name.

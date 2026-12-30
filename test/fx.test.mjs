@@ -181,14 +181,14 @@ test('fx: without any market feed every rate is a daily one and says so', async 
   assert.equal(calls, 0)
 })
 test('fx: one node cannot make up a figure; two must agree on the same round', async () => {
-  const t = WED / 1000 - 60, [a, b, c, d] = ['polygon.drpc.org', 'polygon.gateway.tenderly.co', 'nodes.sequence.app', 'rpc-mainnet.matic.quiknode.pro'], eur = () => send({ currency: 'EUR' })
-  world.nodes = { [a]: [9, 1.1, t + 30], [b]: [8, 1.07, t], [c]: [8, 1.07, t], [d]: [8, 1.07, t] }
+  const t = WED / 1000 - 60, [a, b, c] = ['polygon-bor-rpc.publicnode.com', 'api.blockvectra.com', 'rpc-mainnet.matic.quiknode.pro'], eur = () => send({ currency: 'EUR' })
+  world.nodes = { [a]: [9, 1.1, t + 30], [b]: [8, 1.07, t], [c]: [8, 1.07, t] }
   let r = await eur(); near(r.rate, 1 / 1.07); assert.match(r.source, /Chainlink/)
   for (const nodes of [{ [a]: [9, 1.1, t + 30] }, { [a]: [9, 1.1, t + 30], [b]: [8, 1.07, t] }, { [a]: [8, 1.1, t], [b]: [8, 1.07, t] }, { [a]: [8, 1.07, t + 1], [b]: [8, 1.07, t] }, { [b]: [8, 1.07, t] }]) {
     world.nodes = nodes; r = await eur()
     assert.deepEqual([r.rate, r.rate_type], [0.9345, 'daily reference rate']); assert.match(r.answer, /daily reference rate dated 2026-12-16, not a live quote/); assert.doesNotMatch(r.source, /Chainlink/)
   }
-  world.nodes = { [a]: [9, 1.071, t + 30], [b]: [8, 1.07, t], [d]: [8, 1.07, t] }; near((await eur()).rate, 1 / 1.07)
+  world.nodes = { [a]: [9, 1.071, t + 30], [b]: [8, 1.07, t], [c]: [8, 1.07, t] }; near((await eur()).rate, 1 / 1.07)
 })
 test('fx: impossible rows from a source are not used', async () => {
   world.feedsUp = false
