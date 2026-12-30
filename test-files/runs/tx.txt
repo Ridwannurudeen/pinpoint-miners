@@ -1,0 +1,104 @@
+
+tx-01  right  0.9 s  {"tx_hash":"0x5b7bb0db4fbe6e3a3a9e96e852daca15a4164ed3be0160bd8718d35f26d1a419","chain":"e...
+    measured: confirmations 21815957, chain says 21815956 to 21815957
+    answer: Transaction 0x5b7bb0db4fbe6e3a3a9e96e852daca15a4164ed3be0160bd8718d35f26d1a419 on Ethereum failed (reverted) in block 4900123 at 2018-01-13 06:19:18 UTC: value 0 ETH, from 0x203c0ad0f614d50ab6844a78a00864defc493a8f to 0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0. It used its whole gas limit, as a transaction that runs out of gas does, but so does one that hits an invalid instruction. Replayed on the state before its block, which an earlier transaction in that block may have changed, it hits an invalid instruction. Fee paid 0.02 ETH, gas used 200000. 21815957 confirmations.
+
+tx-02  right  0.9 s  {"tx_hash":"0x5e1919699fa0484e3cdc22167eda9d473a6364faf5fc69581df6ae2546e923eb","chain":"e...
+    measured: confirmations 5216006, chain says 5216005 to 5216006
+    answer: Transaction 0x5e1919699fa0484e3cdc22167eda9d473a6364faf5fc69581df6ae2546e923eb on Ethereum succeeded in block 21500074 at 2024-12-28 09:29:47 UTC: value 0 ETH, from 0xcdd37ada79f589c15bd4f8fd2083dc88e34a2af2 to no address, as it created contract 0xe4c5c01b47f3cfa5dc5584f874c77082120b0257. Fee paid 0.001105306671549804 ETH, gas used 205901. 5216006 confirmations.
+
+tx-03  right  0.7 s  {"tx_hash":"0x5ed834eabac742074b93ab38a91f43a149d630ae4b2c2742f154312e6aacea42","chain":"e...
+    measured: confirmations 12203735, chain says 12203734 to 12203735
+    answer: Transaction 0x5ed834eabac742074b93ab38a91f43a149d630ae4b2c2742f154312e6aacea42 on Ethereum succeeded in block 14512345 at 2022-04-03 09:25:17 UTC: value 0 ETH, from 0x66c57bf505a85a74609d2c83e94aabb26d691e1f to 0x6b175474e89094c44da98b954eedeac495271d0f. Fee paid 0.0019522221058509 ETH, gas used 51830. Token transfers (1): 281.82562 DAI from 0x66c57bf505a85a74609d2c83e94aabb26d691e1f to 0x79968020978a8eedd77b5cebfad02e1fe38749a7. 12203735 confirmations.
+
+tx-04  right  0.6 s  {"tx_hash":"0xdcd47ba08cacaa47b130c3a33e15ca5fdbc48b716f8d711ec6404d646b989ae7","chain":"p...
+    measured: confirmations 59734270, chain says 59734266 to 59734278
+    answer: Transaction 0xdcd47ba08cacaa47b130c3a33e15ca5fdbc48b716f8d711ec6404d646b989ae7 on Polygon PoS succeeded in block 40000000 at 2023-03-05 17:00:45 UTC: value 1314.32942658 POL, from 0x9ac5637d295fea4f51e086c329d791cc157b1c84 to 0x8c5786d55e665d66e2a0bdb8e385e0b4286d53a2. Fee paid 0.002206271428977 POL, gas used 21000. 59734270 confirmations.
+
+tx-05  right  1.1 s  {"tx_hash":"0xe8b9306f03f622434e9faa89261194f066cd01904104fef9e61f782c57ec93df","chain":"p...
+    measured: confirmations 29732270, chain says 29732266 to 29732278
+    answer: Transaction 0xe8b9306f03f622434e9faa89261194f066cd01904104fef9e61f782c57ec93df on Polygon PoS failed (reverted) in block 70002000 at 2025-04-07 09:17:14 UTC: value 0 POL, from 0x9e0de3b495314fc918a25e781a0f77eecc847cc0 to 0xb33bd56d4192e8e4e6a02e93eabc732165199346. Replayed by one node only on the state before its block, which an earlier transaction in that block may have changed, it reverts with "hdb". Fee paid 0.027183474061911346 POL, gas used 33769. 29732270 confirmations.
+
+tx-06  right  0.7 s  {"tx_hash":"0x234164db290586804e161fecbbc7c081be96118b1bf9c0fb4d74431aa1daa9d2","chain":"a...
+    measured: confirmations 216933423, chain says 216933400 to 216933452
+    answer: Transaction 0x234164db290586804e161fecbbc7c081be96118b1bf9c0fb4d74431aa1daa9d2 on Arbitrum One succeeded in block 319999982 at 2025-03-27 07:07:54 UTC: value 0 ETH, from 0x8434bb356765578233468bc29c779654ff9dcd1d to 0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1. Fee paid 0.0000003754 ETH, gas used 37540 (the charge for posting its data to Ethereum is inside the gas used). Token transfers (1): 10 UXLINK (contract 0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1) from 0x8434bb356765578233468bc29c779654ff9dcd1d to 0x17a98d21d12ba6408665579b7aad9094a3c8ca83. 216933423 confirmations.
+
+tx-07  right  0.9 s  {"tx_hash":"0x22330bfe3c789ba46f6cd1ec63b84a27ea647afbd09bba2cae98e5421195b737","chain":"a...
+    measured: confirmations 487658025, chain says 487658000 to 487658052
+    answer: Transaction 0x22330bfe3c789ba46f6cd1ec63b84a27ea647afbd09bba2cae98e5421195b737 on Arbitrum One succeeded in block 49275382 at 2022-12-27 21:03:26 UTC: value 0 ETH, from 0xec9581354f7750bc8194e3e801f8ee1d91e2a8ac to no address, as it created contract 0x18c11fd286c5ec11c3b683caa813b77f5163a122. Fee paid 0.0010297135 ETH, gas used 10297135 (the charge for posting its data to Ethereum is inside the gas used). 487658025 confirmations.
+
+tx-08  right  0.8 s  {"tx_hash":"0x35818298d83f5780b457f09bf74516c3e78332e7b2156c15430936497c0d6635"}
+    measured: confirmations 438167976, chain says 438167950 to 438168002
+    answer: Transaction 0x35818298d83f5780b457f09bf74516c3e78332e7b2156c15430936497c0d6635 on Arbitrum One succeeded in block 98765432 at 2023-06-07 16:13:37 UTC: value 0.104623000000000081 ETH, from 0xee73323912a4e3772b74ed0ca1595a152b0ef282 to 0x29d863a2879e8ae6fafa390123c647db5d10b554. Fee paid 0.0000350125 ETH, gas used 350125 (the charge for posting its data to Ethereum is inside the gas used). 438167976 confirmations.
+
+tx-09  right  1.8 s  {"query":"0x3f480f220f7dce53e669c782a9c16e55f0aa5c61dd6851d699af3075bb1b8c53"}
+    measured: confirmations 1681, chain says 1680 to 1681
+    answer: Transaction 0x3f480f220f7dce53e669c782a9c16e55f0aa5c61dd6851d699af3075bb1b8c53 on Ethereum succeeded in block 26714399 at 2026-12-26 12:02:47 UTC: value 4.7460412 ETH, from 0xd9188a1f280d81558ec2c9879800163dfc02aa51 to 0x83321bf524dcdc507355e5472fa5985c9da461d0. Fee paid 0.00002379966729 ETH, gas used 21000. 1681 confirmations.
+
+tx-10  right  1.6 s  {"query":"¿Cuánto se envió en esta transacción y a qué dirección? https://polygonscan.com/...
+    measured: confirmations 56734263, chain says 56734257 to 56734269
+    answer: Transaction 0xee5f18c976ba4d59e27d452d00f92483a26c62327b60a556228a2bc6b4cd2f07 on Polygon PoS succeeded in block 43000009 at 2023-05-22 03:59:54 UTC: value 117.49999 POL, from 0xaeb9a3347085de9f46286b517d562d2b7563cae8 to 0x61d5ab91df5f39c1a7d37235f124b45c39ffbb6e. Fee paid 0.002930341214829 POL, gas used 21000. 56734263 confirmations.
+
+tx-11  right  1.5 s  {"query":"Can you confirm that 0x55ba8b10603a0415fc018b1d681114e705df1933bae018166a834cb01...
+    measured: confirmations 21815957, chain says 21815956 to 21815957
+    answer: Yes: the value is 2.99 ETH. The value was 2.99 ETH. Transaction 0x55ba8b10603a0415fc018b1d681114e705df1933bae018166a834cb01dacf8db on Ethereum succeeded in block 4900123 at 2018-01-13 06:19:18 UTC: value 2.99 ETH, from 0xe3031c1bfaa7825813c562cbdcc69d96fcad2087 to 0x607988a8808e54d85948773177b7367b8c538e8f. Fee paid 0.00336 ETH, gas used 21000. 21815957 confirmations.
+
+tx-12  right  1.7 s  {"query":"Customer says this Ethereum payment went through successfully: 0x970556cda50bc6a...
+    measured: confirmations 7592624, chain says 7592623 to 7592624
+    answer: No: it failed. Transaction 0x970556cda50bc6abb15f6207e1032dbba550e51d8dd1237fe2154a3503b4ebe7 on Ethereum failed (reverted) in block 19123456 at 2024-01-31 02:20:35 UTC: value 0 ETH, from 0xc9a0bc7a95d5e956c626141826cf69cd58668926 to 0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad. Replayed on the state before its block, which an earlier transaction in that block may have changed, it reverts with the error code 0x849eaf98. Fee paid 0.005926672153526628 ETH, gas used 272978. 7592624 confirmations.
+
+tx-13  right  1.6 s  {"query":"Hej, gick den här transaktionen igenom på Arbitrum eller misslyckades den? 0xc1f...
+    measured: confirmations 386885903, chain says 386885868 to 386885920
+    answer: Transaction 0xc1f87cfa496af1f1eb8897fcd8498dcca76cd180e96abcfe724b0f7adfb80f9b on Arbitrum One failed (reverted) in block 150047514 at 2023-11-13 15:53:59 UTC: value 0 ETH, from 0x8d5579542a924c621ae9106d77ec4d9b42894602 to 0xb0e3366e50ecf25cea41f9796786109882df7c51. Replayed on the state before its block, which an earlier transaction in that block may have changed, it reverts with "err32". Fee paid 0.000106213 ETH, gas used 1062130 (the charge for posting its data to Ethereum is inside the gas used). 386885903 confirmations.
+
+tx-14  right  1.4 s  {"query":"Which tokens changed hands in 0xb6ce8999f2d919d06f2df54d6c024bb4445d984d2c769f61...
+    measured: confirmations 16839537, chain says 16839536 to 16839537
+    answer: Transaction 0xb6ce8999f2d919d06f2df54d6c024bb4445d984d2c769f61626394d0c308ca7d on Ethereum succeeded in block 9876543 at 2020-04-15 10:50:02 UTC: value 0 ETH, from 0x15dd3ed6af21d714ee15d3b7a4a9aec21b92fd95 to 0x794e6e91555438afc3ccf1c5076a74f42133d08d. Fee paid 0.0027277521 ETH, gas used 96387. Token transfers (2): 24.387378282560918877 WETH from 0x15dd3ed6af21d714ee15d3b7a4a9aec21b92fd95 to 0xf63246f4df508eba748df25daa8bd96816a668ba; 3800.59 DAI from 0x794e6e91555438afc3ccf1c5076a74f42133d08d to 0x15dd3ed6af21d714ee15d3b7a4a9aec21b92fd95. 16839537 confirmations.
+
+tx-15  right  1.6 s  {"query":"Wie hoch war die Gebühr für 0x85a25befb95615d37b806f6dabb5efc23073aa136ca25d7595...
+    measured: confirmations 38499707, chain says 38499699 to 38499711
+    answer: Transaction 0x85a25befb95615d37b806f6dabb5efc23073aa136ca25d75951ea79cbbdd3231 on Polygon PoS succeeded in block 61234567 at 2024-08-30 20:38:03 UTC: value 0 POL, from 0xb37b6bd6ecf89f4ea1108dea3876d0d4d47ce36b to 0xa3fb72cbf2e07dc1b34aea569ed40755fd978bd8. Fee paid 0.0039511 POL, gas used 39511. Token transfers (1): 1600 OPX (contract 0xa3fb72cbf2e07dc1b34aea569ed40755fd978bd8) from 0xb37b6bd6ecf89f4ea1108dea3876d0d4d47ce36b to 0x6dd23e950878b1142772335cd122e92d47876c3e. 38499707 confirmations.
+
+tx-16  right  1.3 s  {"query":"status of 0x01B3D664516F3819A24EC3700DCC26B61062DBCC6868FFC4703CEFF28FD34A7B pls...
+    measured: confirmations 16839537, chain says 16839536 to 16839537
+    answer: Transaction 0x01b3d664516f3819a24ec3700dcc26b61062dbcc6868ffc4703ceff28fd34a7b on Ethereum succeeded in block 9876543 at 2020-04-15 10:50:02 UTC: value 1.04778501 ETH, from 0xb5b535822daef874aae95e4c6aff5ce51a536a2e to 0xf5bec430576ff1b82e44ddb5a1c93f6f9d0884f3. Fee paid 0.00105 ETH, gas used 21000. 16839537 confirmations.
+
+tx-17  right  7.7 s  {"query":"hi, sorry for the long one. we reconcile a wallet every friday and line 14 of th...
+    measured: confirmations 186933481, chain says 186933427 to 186933479
+    answer: It was mined at 2025-06-22 11:15:16 UTC. The block is 349999955; it moved 0.000499 USDC from 0x62fb33b48679ce27895997b89bf90813fa4b76aa to 0xd91592133b02c0cd332cf494eecdd5ce36ba43ae. The question also names 0x62fb33b48679ce27895997b89bf90813fa4b76aa, which is the sender of the transaction and sent 0.000499 USDC. Transaction 0x902f8f179249b670e783f0e2054466e39735a813670829a7793f7d1eeb214ee1 on Arbitrum One succeeded in block 349999955 at 2025-06-22 11:15:16 UTC: value 0 ETH, from 0x62fb33b48679ce27895997b89bf90813fa4b76aa to 0xaf88d065e77c8cc2239327c5edb3a432268e5831. Fee paid 0.00000059763 ETH, gas used 59763 (the charge for posting its data to Ethereum is inside the gas used). Token transfers (1): 0.000499 USDC from 0x62fb33b48679ce27895997b89bf90813fa4b76aa to 0xd91592133b02c0cd332cf494eecdd5ce36ba43ae. 186933481 confirmations. Its worth in dollars is not given: no price source is used here.
+    answer needs a look: it does not open with yes or no; it should mean yes
+
+tx-18  right  1.7 s  {"query":"We were promised 500 POL. Is that what 0xca73e38fb148178335eba4001ee3e643ea961e5...
+    measured: confirmations 55734263, chain says 55734254 to 55734266
+    answer: No: the value is 281.37 POL, not 500 POL. The value was 281.37 POL. Transaction 0xca73e38fb148178335eba4001ee3e643ea961e5bde3e380b67e518312befa7d9 on Polygon PoS succeeded in block 44000012 at 2023-06-17 03:39:43 UTC: value 281.37 POL, from 0x22449bf149552b62fe294f5f45900c461c63334e to 0x29b88f915426675f8c4cab7a39d111ce45556b21. Fee paid 0.003754141253961 POL, gas used 21000. 55734263 confirmations.
+
+tx-19  right  1.3 s  {"query":"What happened in Ethereum transaction 0x71f5eca595261a8119780169e3b2886f04271ee0...
+    measured: confirmations 16839538, chain says 16839536 to 16839537
+    answer: Transaction 0x71f5eca595261a8119780169e3b2886f04271ee0f7bb3736097c9ab5ed30bd59 on Ethereum succeeded in block 9876543 at 2020-04-15 10:50:02 UTC: value 0 ETH, from 0x7711db1464ff32a2eabeba4adb2ea5cb02ca42e5 to 0xdac17f958d2ee523a2206206994597c13d831ec7. Fee paid 0.004120900015535793 ETH, gas used 41209. Token transfers (1): 61000 USDT from 0x7711db1464ff32a2eabeba4adb2ea5cb02ca42e5 to 0x8ff2123a4d8a06b36f79afffa83f63b092dacb78. 16839538 confirmations. Part of the question is outside what a transaction lookup shows.
+
+tx-20  right  1.2 s  {"query":"How many confirmations does this Polygon transfer have by now, and which token w...
+    measured: confirmations 14151, chain says 14141 to 14153
+    answer: Transaction 0xb31c029072765a1f8ede85eeb8a4385d213e8576f9dc5e49797a37d9ff3c1e07 on Polygon PoS succeeded in block 99720125 at 2026-12-26 11:48:40 UTC: value 0 POL, from 0x807b65d30d9d16a6bd65994b9b5d6457336468f7 to 0xc2132d05d31c914a87c6611c10748aeb04b58e8f. Fee paid 0.0166759424 POL, gas used 50108. Token transfers (1): 452.476914 USDT from 0x807b65d30d9d16a6bd65994b9b5d6457336468f7 to 0x6d58f9ff2b08a811a1bdd099444fd8b9bc7c2cd2. 14151 confirmations.
+
+tx-f1  right  0.0 s  {"tx_hash":"0x8f3b1c7e55d24a09b6e1f0c2d7a8493e6b5c1d2f3a4b5c6d7e8f90a1b2c3d4","chain":"eth...
+    answer: "0x8f3b1c7e55d24a09b6e1f0c2d7a8493e6b5c1d2f3a4b5c6d7e8f90a1b2c3d4" is not a transaction hash: a hash is 0x followed by exactly 64 hexadecimal characters, and this has 62.
+    answer needs a look: it has figures that were not in the question: 64, 62
+
+tx-f2  right  2.3 s  {"tx_hash":"0x55ba8b10603a0415fc018b1d681114e705df1933bae018166a834cb01dacf8dc","chain":"e...
+    answer: No transaction 0x55ba8b10603a0415fc018b1d681114e705df1933bae018166a834cb01dacf8dc was found on Ethereum, Polygon PoS, Arbitrum One, Base, OP Mainnet, BNB Smart Chain: at least two nodes with the full history of each chain do not know it.
+
+tx-f3  right  1.5 s  {"query":"Did my transfer to the exchange go through yesterday evening? I sent it around 2...
+    answer: No transaction hash was given.
+
+tx-f4  right  0.8 s  {"query":"check 0xZ1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00 on arbi...
+    answer: "0xz1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00" is not a transaction hash: a hash is 0x followed by exactly 64 hexadecimal characters.
+    answer needs a look: it has figures that were not in the question: 64
+
+tx-f5  right  0.0 s  {"tx_hash":"0x61d5ab7a1e0f4c2b9d8e7f6a5b4c3d2e1f0a9b8c","chain":"polygon"}
+    answer: "0x61d5ab7a1e0f4c2b9d8e7f6a5b4c3d2e1f0a9b8c" is not a transaction hash but an address: a hash is 0x followed by exactly 64 hexadecimal characters, and this has 40.
+    answer needs a look: it has figures that were not in the question: 64, 40
+
+/tx at http://127.0.0.1:3398, 2026-12-26T17:42:35.485Z, slowest reply 7.7 s
+Answer sentence, not part of the marks: 21 agree, 0 do not, 4 need a look
+Normal questions: 20 right, 0 wrong, 0 not graded, of 20
+Failure cases: 5 right, 0 wrong, 0 not graded, of 5

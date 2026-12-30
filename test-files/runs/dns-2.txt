@@ -1,0 +1,17 @@
+DB2  RIGHT      1.6s 
+DB1  RIGHT      2.1s 
+DB3  RIGHT      2.6s 
+DB4  RIGHT      1.3s 
+DB5  RIGHT      0.8s 
+DB7  RIGHT      0.9s 
+DB8  RIGHT      0.9s 
+DB6  RIGHT      1.5s 
+DB9  RIGHT      0.8s 
+DB10 RIGHT      0.9s 
+DBF2 RIGHT      0.8s 
+DBF1 RIGHT      1.3s 
+
+dns-2, 5 s
+Normal questions: 10 right of 10
+Failure cases: 2 right of 2
+Answer sentences: 12 agree, 0 disagree, 0 unclear

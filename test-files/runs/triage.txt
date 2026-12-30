@@ -1,0 +1,30 @@
+T1   RIGHT      1.2s 
+T2   RIGHT      1.6s 
+T3   RIGHT      1.8s 
+T4   RIGHT      0.8s 
+T5   RIGHT      0.5s 
+T6   RIGHT      0.4s 
+T7   RIGHT      0.6s 
+T9   RIGHT      0.8s 
+T10  RIGHT      0.9s 
+T8   RIGHT      1.7s 
+T11  RIGHT      1.7s 
+T13  RIGHT      1.4s 
+T12  RIGHT      1.7s 
+T14  RIGHT      1.3s 
+T15  RIGHT      1.2s 
+T16  RIGHT      1.6s 
+T17  RIGHT      1.4s 
+T20  RIGHT      1.4s 
+T18  RIGHT      2.7s 
+TF2  RIGHT      0.0s 
+TF3  RIGHT      0.0s 
+TF4  RIGHT      0.0s 
+TF5  RIGHT      0.6s 
+TF1  RIGHT      0.8s 
+T19  RIGHT      3.6s 
+
+triage, 10 s
+Normal questions: 20 right of 20
+Failure cases: 5 right of 5
+Answer sentences: 25 agree, 0 disagree, 0 unclear

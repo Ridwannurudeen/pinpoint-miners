@@ -1,0 +1,71 @@
+
+tx2-01  right  1.6 s  {"query":"2023-06-08 00:46:41 INFO  deploy-runner step=7/9 network=ethereum-mainnet txid=0...
+    measured: confirmations 9283949, chain says 9283948 to 9283949
+    answer: It was mined at 2023-06-08 00:46:35 UTC. It created contract 0xf68cb9f7ea592ac5324f684ed9f2eb997af8d272. Transaction 0xa2cd22f95260a625feb9fcaca89149a1b836737d52df82875b9a5e1824dff83f on Ethereum succeeded in block 17432133 at 2023-06-08 00:46:35 UTC: value 0 ETH, from 0x74c43264e603f1d2cfd63984ede15d544b9343fb to no address, as it created contract 0xf68cb9f7ea592ac5324f684ed9f2eb997af8d272. Fee paid 0.06766170292745865 ETH, gas used 3494663. Token transfers (1): 1000000 0xGen (contract 0xf68cb9f7ea592ac5324f684ed9f2eb997af8d272) from 0x0000000000000000000000000000000000000000 to 0x74c43264e603f1d2cfd63984ede15d544b9343fb. 9283949 confirmations.
+
+tx2-02  right  2.1 s  {"query":"Bonjour,\nNotre prestataire soutient que ce paiement de juillet 2021 sur Ethereu...
+    measured: confirmations 13839582, chain says 13839581 to 13839582
+    answer: It was mined at 2021-07-22 13:39:34 UTC. It failed. It used its whole gas limit, as a transaction that runs out of gas does, but so does one that hits an invalid instruction. Replayed on the state before its block, which an earlier transaction in that block may have changed, it runs out of gas. Transaction 0x9a60bd7811d4aae6745e6e11656f7411d643dbaa64f9ce6b25ddbe0f4ff4257c on Ethereum failed (reverted) in block 12876500 at 2021-07-22 13:39:34 UTC: value 0 ETH, from 0x4fed1e2e61f8f9eda06e09a4343bb4a7b5aec9f3 to 0xcc8fa225d80b9c7d42f96e9570156c65d6caaa25. Fee paid 0.000902069 ETH, gas used 29099. 13839582 confirmations.
+    answer needs a look: it does not open with yes or no; it should mean yes
+
+tx2-03  right  2.4 s  {"query":"| row | asset | booked | chain | hash |\n|---|---|---|---|---|\n| 31 | WBTC | 3....
+    measured: confirmations 13839582, chain says 13839581 to 13839582
+    answer: It moved 0.3 WBTC from 0x071fe6456f926722b2731087395a5335612269fd to 0x3db2fd58080578b2b492aef3f368404f6e480283. Whether that matches the question is not judged here. Transaction 0xf23f288d8a4409babbe488873c7b37d71bf854de6ff74391fcafb9cd95d1b3c6 on Ethereum succeeded in block 12876500 at 2021-07-22 13:39:34 UTC: value 0 ETH, from 0x071fe6456f926722b2731087395a5335612269fd to 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599. Fee paid 0.001741152 ETH, gas used 54411. Token transfers (1): 0.3 WBTC from 0x071fe6456f926722b2731087395a5335612269fd to 0x3db2fd58080578b2b492aef3f368404f6e480283. 13839582 confirmations.
+    answer needs a look: it does not open with yes or no; it should mean no
+
+tx2-04  right  2.4 s  {"query":"hoi! klopt het dat hier 0,050081673847839508 ether is verstuurd? is al een oude,...
+    measured: confirmations 19061761, chain says 19061760 to 19061761
+    answer: It was mined at 2019-04-28 06:28:12 UTC. The value is 0.050081673847839508 ETH. The value was 0.050081673847839508 ETH. Transaction 0x1a0e5783ec3d9451e1b8410194e44e75936535474da0de858a067e3412f45796 on Ethereum succeeded in block 7654321 at 2019-04-28 06:28:12 UTC: value 0.050081673847839508 ETH, from 0xea674fdde714fd979de3edf0f56aa9716b898ec8 to 0xc11fbc9e59cd5f9502421f27d4538ff0ef6fcef5. Fee paid 0.000021 ETH, gas used 21000. 19061761 confirmations.
+    answer needs a look: it does not open with yes or no; it should mean yes
+
+tx2-05  right  1.9 s  {"query":"id;network;hash;transfers;amounts\n1;eth;0x429f5098e25e8c44006e0473003ab5ace9599...
+    measured: confirmations 19061761, chain says 19061760 to 19061761
+    answer: ETH moved inside a contract call is not visible here. Transaction 0x429f5098e25e8c44006e0473003ab5ace95997fe7d18afe85c1eabdd7fdf36b8 on Ethereum succeeded in block 7654321 at 2019-04-28 06:28:12 UTC: value 0 ETH, from 0xfa94d0613dbe88d860d9c335ceb1940b3f9739f0 to 0xdee6c61630e8363f96f4fe4085b66795b79cefc7. Fee paid 0.001858017 ETH, gas used 619339. Token transfers (3): 505 SE (contract 0xdee6c61630e8363f96f4fe4085b66795b79cefc7) from 0xfa94d0613dbe88d860d9c335ceb1940b3f9739f0 to 0x875992d9f29a4841cad18b9b03e0ead0e23c233d; 10.1 SE (contract 0xdee6c61630e8363f96f4fe4085b66795b79cefc7) from 0x875992d9f29a4841cad18b9b03e0ead0e23c233d to 0xc5e6a59cda4963cf758d307108bedf88ba3fbf5f; 25.25 SE (contract 0xdee6c61630e8363f96f4fe4085b66795b79cefc7) from 0x875992d9f29a4841cad18b9b03e0ead0e23c233d to 0xdf8f4ea6bfef0ab7c6f8faa37d78c9132c391be3. 19061761 confirmations.
+
+tx2-06  right  1.6 s  {"query":"Ciao, quanto è arrivato con questa operazione su Polygon e quanto è costata di c...
+    measured: confirmations 10957688, chain says 10957682 to 10957692
+    answer: Transaction 0xee907a712fe25516ea4e5cb68d99529099cba857b4230c9029918e95e5c5ca8d on Polygon PoS succeeded in block 88776600 at 2026-06-19 11:51:35 UTC: value 0.061411962733512133 POL, from 0x501c43b2510da0ca6572e05b479e530ce3985646 to 0x2f0f3a0a7258ed9823c14d6ab7995ab94c2f19c1. Fee paid 0.023111984086821 POL, gas used 21000. 10957688 confirmations.
+
+tx2-07  right  1.6 s  {"query":"Dzień dobry, proszę sprawdzić przelew 0x2075f2766feb0f67e084f08211dc64cd02ef2199...
+    measured: confirmations 75053277, chain says 75053270 to 75053280
+    answer: It was mined at 2022-02-08 03:48:15 UTC. Transaction 0x2075f2766feb0f67e084f08211dc64cd02ef2199b450bb6c2688f80cdf60e26b on Polygon PoS succeeded in block 24681012 at 2022-02-08 03:48:15 UTC: value 0 POL, from 0x7c7bcad7e1dcc178092a0ab3fc314631be32d3c9 to 0x2791bca1f2de4661ed88a30c99a7a9449aa84174. Fee paid 0.00125247564 POL, gas used 41652. Token transfers (1): 23.110675 USDC from 0x7c7bcad7e1dcc178092a0ab3fc314631be32d3c9 to 0x0d0707963952f2fba59dd06f2b425ace40b492fe. 75053277 confirmations.
+
+tx2-08  WRONG  6.0 s  {"query":"[10:02] kim: did the 50,500 tokens land?\n[10:03] lee: which one\n[10:03] kim: 0...
+    outcome "cannot_determine", should be answered
+    tx_hash: null, should be 0x7fe25be094ea3df83175a7841523de9173e7bf610efa47b28c4f5a63470845f2
+    chain: null, should be arbitrum
+    status: null, should be success
+    from: null, should be 0xb4fdcec59ef8c5b4dd56acca2c964fdc9a5fc134
+    to: null, should be 0xff7421d1f92882f3f86df8d880d751f75201c6da
+    block_number: null, should be 480200300
+    value_eth: null, should be 0
+    value_wei: null, should be 0
+    gas_used: null, should be 59912
+    fee_eth: null, should be 0.000001209383632
+    timestamp: null, should be 2026-07-04T05:04:32.000Z
+    token_transfers: 0 transfers, should be 1
+    confirmations: null, should be about 56733195
+    measured: confirmations null, chain says 56733150 to 56733195
+    answer: The question could not be read with certainty, so nothing was looked up or calculated.
+    answer DOES NOT AGREE: it does not give token_transfers.0.amount (NaN)
+
+tx2-09  right  1.2 s  {"query":"Look up 0x2d58563d276e68495fb24e5d8590211ca875b1ed0feff61a94ab04b64ebc1be1 on Ar...
+    measured: confirmations 346854684, chain says 346854650 to 346854695
+    answer: Its logs record no token transfers. ETH moved inside a contract call is not visible here. Transaction 0x2d58563d276e68495fb24e5d8590211ca875b1ed0feff61a94ab04b64ebc1be1 on Arbitrum One succeeded in block 190078800 at 2024-03-13 21:37:31 UTC: value 0.022 ETH, from 0xa95b83af96d0b8a90bd507f2bd82ad8f3dbb86bc to 0x69f2ffa110f99f44ef09f5a13113c4ce20a9db0e. Fee paid 0.0000822965 ETH, gas used 822965 (the charge for posting its data to Ethereum is inside the gas used). 346854684 confirmations.
+
+tx2-10  right  1.1 s  {"query":"Wurden bei dieser Transaktion auf Arbitrum irgendwelche Token bewegt? 0x67a74661...
+    measured: confirmations 136431788, chain says 136431750 to 136431795
+    answer: Its logs record no token transfers. Transaction 0x67a7466109b7f2153116fb855dfa7d1619e905aebbd34cfb5dbe99b1703f785a on Arbitrum One succeeded in block 400501700 at 2025-11-15 11:42:37 UTC: value 0 ETH, from 0xbff66ec13a01ccfee6cc6a5e90cf44439b688bee to 0xe790d8d43bc08773618e5152a3a597b3beecb85f. Fee paid 0.00000043708 ETH, gas used 43708 (the charge for posting its data to Ethereum is inside the gas used). 136431788 confirmations.
+    answer needs a look: it does not open with yes or no; it should mean no
+
+tx2-f1  right  3.4 s  {"query":"[14:20] ana: polygon payout shows nothing in the wallet, can you see 0xee907a712...
+    answer: No transaction 0xee907a712fe25516ea4e5cb68d99529099cba857b4230c9029918e95e5c5ca87 was found on Polygon PoS, Ethereum, Arbitrum One, Base, OP Mainnet, BNB Smart Chain: at least two nodes with the full history of each chain do not know it.
+
+tx2-f2  right  1.4 s  {"query":"ERROR lookup failed chain=arbitrum hash=0x5d0e7ac94b1f3826e5d7c09ab8f16e24735cd9...
+    answer: "0x5d0e7ac94b1f3826e5d7c09ab8f16e24735cd98ba0f1e6d2c3b4a59687f0e1d2c" is not a transaction hash: a hash is 0x followed by exactly 64 hexadecimal characters, and this has 65.
+    answer needs a look: it has figures that were not in the question: 64, 65
+
+/tx at http://127.0.0.1:3398, 2026-12-26T17:42:56.318Z, slowest reply 6.0 s
+Answer sentence, not part of the marks: 6 agree, 1 do not, 5 need a look
+Normal questions: 9 right, 1 wrong, 0 not graded, of 10
+Failure cases: 2 right, 0 wrong, 0 not graded, of 2

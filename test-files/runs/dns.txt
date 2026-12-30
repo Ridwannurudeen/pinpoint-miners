@@ -1,0 +1,31 @@
+D2   RIGHT      0.5s 
+D1   RIGHT      0.6s 
+D5   RIGHT      0.1s 
+D6   RIGHT      0.2s 
+D7   RIGHT      0.1s 
+D8   RIGHT      0.1s 
+D4   RIGHT      1.0s 
+D9   RIGHT      1.1s 
+     answer unclear: it names none of the records | "Yes, example.net has one MX record: 0 . (TTL 300 seconds). That is a null MX: the domain accepts no mail."
+D10  RIGHT      1.0s 
+D12  RIGHT      1.8s 
+D11  RIGHT      1.3s 
+D3   RIGHT      1.3s 
+D13  RIGHT      0.9s 
+D14  RIGHT      0.8s 
+D15  RIGHT      1.2s 
+D16  RIGHT      1.2s 
+D17  RIGHT      1.0s 
+D18  RIGHT      0.7s 
+D19  RIGHT      0.7s 
+DF2  RIGHT      0.0s 
+DF1  RIGHT      0.2s 
+DF4  RIGHT      0.0s 
+D20  RIGHT      0.7s 
+DF3  RIGHT      0.5s 
+DF5  RIGHT      0.5s 
+
+dns, 8 s
+Normal questions: 20 right of 20
+Failure cases: 5 right of 5
+Answer sentences: 24 agree, 0 disagree, 1 unclear

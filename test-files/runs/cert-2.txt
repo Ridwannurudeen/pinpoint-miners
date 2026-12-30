@@ -1,0 +1,17 @@
+CB1  RIGHT      2.4s 
+CB3  RIGHT      3.0s 
+CB2  RIGHT      3.5s 
+CB6  RIGHT      1.0s 
+CB5  RIGHT      1.6s 
+CB4  RIGHT      3.7s 
+CB8  RIGHT      1.6s 
+CB7  RIGHT      1.8s 
+CB10 RIGHT      1.3s 
+CB9  RIGHT      1.5s 
+CBF1 RIGHT      1.6s 
+CBF2 RIGHT      0.8s 
+
+cert-2, 8 s
+Normal questions: 10 right of 10
+Failure cases: 2 right of 2
+Answer sentences: 12 agree, 0 disagree, 0 unclear

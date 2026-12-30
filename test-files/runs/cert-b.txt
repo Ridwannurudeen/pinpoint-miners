@@ -1,0 +1,17 @@
+C6   RIGHT      0.4s 
+C2   RIGHT      0.6s 
+C4   RIGHT      0.6s 
+C8   RIGHT      0.4s 
+C14  RIGHT      1.5s 
+C12  RIGHT      1.7s 
+C10  RIGHT      2.6s 
+C18  RIGHT      1.5s 
+C16  RIGHT      1.6s 
+CF4  RIGHT      0.1s 
+CF2  RIGHT      1.0s 
+C20  RIGHT      2.1s 
+
+cert, 5 s
+Normal questions: 10 right of 10
+Failure cases: 2 right of 2
+Answer sentences: 12 agree, 0 disagree, 0 unclear

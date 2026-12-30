@@ -1,0 +1,17 @@
+TB3  RIGHT      2.1s 
+TB1  RIGHT      2.5s 
+TB2  RIGHT      2.5s 
+TB4  RIGHT      1.6s 
+TB6  RIGHT      1.6s 
+TB7  RIGHT      1.2s 
+TB8  RIGHT      1.5s 
+TB5  WRONG      3.6s status is "cannot_determine" (HTTP 200), expected answered
+TB10 RIGHT      1.3s 
+TBF2 RIGHT      0.8s 
+TBF1 RIGHT      1.9s 
+TB9  RIGHT      3.2s 
+
+triage-2, 8 s
+Normal questions: 9 right of 10
+Failure cases: 2 right of 2
+Answer sentences: 12 agree, 0 disagree, 0 unclear

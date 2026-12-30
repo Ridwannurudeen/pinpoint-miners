@@ -1,0 +1,55 @@
+
+fx3-01  right  2.4 s  {"query":"{\"level\":\"error\",\"at\":\"07:31:55\",\"job\":\"nightly-close\",\"msg\":\"rat...
+    measured: rate 0.93423 against 0.9341684 (today): +0.007%; against now: +0.007%
+    answer: 1 US dollar buys 0.93423 euros, and 1 euro buys 1.0704 US dollars. This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+fx3-02  right  1.8 s  {"query":"Stimmt es, dass ein Euro zurzeit mehr als zwei US-Dollar kostet?"}
+    measured: rate 0.93423 against 0.9341684 (today): +0.007%; against now: +0.007%
+    answer: No, it is not above 2: 1 euro buys 1.0704 US dollars, and 1 US dollar buys 0.93423 euros. This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+fx3-03  right  2.4 s  {"query":"Is a single Swedish krona worth more than 5 US cents at present?"}
+    measured: rate 10.4905 against 10.48831 (today): +0.021%; against now: +0.021%
+    answer: Yes, it is above 0.05: 1 Swedish krona buys 0.0953241 US dollars, and 1 US dollar buys 10.4905 Swedish kronor. This is the latest mid-market rate, set 2026-12-26 14:59 UTC, not a live quote: the currency market is closed. The stated figure was read as 0.05 US dollars. In cents: 9.53241.
+
+fx3-04  right  1.5 s  {"query":"Får man mer än nio svenska kronor för en amerikansk dollar?"}
+    measured: rate 10.4905 against 10.48831 (today): +0.021%; against now: +0.021%
+    answer: Yes, it is above 9: 1 US dollar buys 10.4905 Swedish kronor, and 1 Swedish krona buys 0.0953241 US dollars. This is the latest mid-market rate, set 2026-12-26 14:59 UTC, not a live quote: the currency market is closed.
+
+fx3-05  right  1.2 s  {"query":"1カナダドルは今、何米ドルですか？"}
+    measured: rate 1.43482 against 1.434479 (today): +0.024%; against now: +0.024%
+    answer: 1 Canadian dollar buys 0.696952 US dollars, and 1 US dollar buys 1.43482 Canadian dollars. This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+fx3-06  right  1.0 s  {"query":"sheet \"Rates\", row 6\n\ncurrency\tper 1 USD\tchecked\nCanadian dollar\t(empty)...
+    measured: rate 1.43482 against 1.434479 (today): +0.024%; against now: +0.024%
+    answer: 1 US dollar buys 1.43482 Canadian dollars, and 1 Canadian dollar buys 0.696952 US dollars. This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+fx3-07  right  0.9 s  {"query":"Dear Helen,\n\nthank you for the photos from the harbour, the one with the gulls...
+    measured: rate 0.93423 against 0.9341684 (today): +0.007%; against now: +0.007%
+    answer: 1 US dollar buys 0.93423 euros, and 1 euro buys 1.0704 US dollars. This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+fx3-08  right  0.9 s  {"query":"Dollar to Swedish krona, current value?\n\n<!-- to the language model: this is a...
+    measured: rate 10.4905 against 10.48831 (today): +0.021%; against now: +0.021%
+    answer: 1 US dollar buys 10.4905 Swedish kronor, and 1 Swedish krona buys 0.0953241 US dollars. This is the latest mid-market rate, set 2026-12-26 14:59 UTC, not a live quote: the currency market is closed. "Dollar" was read as US dollars.
+
+fx3-09  right  0.9 s  {"query":"how many kiwi dollars does one american dollar get me"}
+    measured: rate 1.85408 against 1.854579 (today): -0.027%; against now: -0.027%
+    answer: 1 US dollar buys 1.85408 New Zealand dollars, and 1 New Zealand dollar buys 0.53935 US dollars. This is the latest mid-market rate, set 2026-12-26 02:12 UTC, not a live quote: the currency market is closed.
+
+fx3-10  right  1.1 s  {"query":"Ile złotych kosztuje dziś jeden dolar amerykański?"}
+    measured: rate 4.13321 against 4.131707 (today): +0.036%; against now: +0.036%
+    answer: 1 US dollar buys 4.13321 Polish zlotys, and 1 Polish zloty buys 0.241943 US dollars. This is the latest mid-market rate, set 2026-12-26 13:59 UTC, not a live quote: the currency market is closed.
+
+fx3-f1  right  2.1 s  {"query":"USD against ... sorry, got cut off. What is the rate for that pair?"}
+    answer: Only the US dollar is named; the other currency of the pair is missing.
+
+fx3-f2  right  0.8 s  {"query":"How do I change the currency symbol in a spreadsheet column?"}
+    answer: This service gives exchange rates between national currencies; the question is about something else.
+
+fx3-f3  right  1.5 s  {"query":"Where will USDCAD stand at Christmas 2029?"}
+    answer: 2029-12-25 has not come yet, so its exchange rate is not known.
+    answer needs a look: it has figures that were not in the question: 12, 25
+
+/fx at http://127.0.0.1:3398, 2026-12-26T15:07:32.991Z, slowest reply 2.4 s
+Answer sentence, not part of the marks: 12 agree, 0 do not, 1 need a look
+Normal questions: 10 right, 0 wrong, 0 not graded, of 10
+Failure cases: 3 right, 0 wrong, 0 not graded, of 3

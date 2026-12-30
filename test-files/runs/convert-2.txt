@@ -1,0 +1,64 @@
+
+convert2-01  right  1.6 s  {"query":"CHF 48'750.60 -> Czech koruna"}
+    measured: converted 1289646.77 against 1291532.86: -0.146%
+    measured: rate 26.454 against 26.49266 (2026-12-25): -0.146%; against now: -0.138%
+    answer: 48,750.60 Swiss francs is 1,289,646.77 Czech korunas (1 Swiss franc buys 26.454 Czech korunas). This is a daily reference rate dated 2026-12-25, not a live quote.
+
+convert2-02  right  1.3 s  {"query":"Combien font 2,4 millions de forints hongrois en euros ?"}
+    measured: converted 6569.28 against 6562.34: +0.106%
+    measured: rate 0.0027372 against 0.002734308 (today): +0.106%; against now: +0.106%
+    answer: 2,400,000 Hungarian forints is 6,569.28 euros (1 Hungarian forint buys 0.0027372 euros). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-03  right  1.5 s  {"query":"Hi team,\nexpenses Sydney trip, all in Australian dollars:\n  flights   1,890.00...
+    measured: converted 2715.08 against 2713.16: +0.071%
+    measured: rate 0.847272 against 0.8466725 (today): +0.071%; against now: +0.071%
+    answer: 3,204.50 Australian dollars is 2,715.08 Singapore dollars (1 Australian dollar buys 0.847272 Singapore dollars). This is the latest mid-market rate, set 2026-12-26 15:07 UTC, not a live quote: the currency market is closed.
+
+convert2-04  right  0.7 s  {"query":"3.5 lakh Indian rupees in US dollars?"}
+    measured: converted 3769.15 against 3767.38: +0.047%
+    measured: rate 0.010769 against 0.01076394 (today): +0.047%; against now: +0.047%
+    answer: 350,000 Indian rupees is 3,769.15 US dollars (1 Indian rupee buys 0.010769 US dollars). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-05  right  1.1 s  {"query":"refund_id=5531 status=READY amount=7850.00 ccy=THB settle_ccy=ZAR settle_amount=...
+    measured: converted 4101.06 against 4101.55: -0.012%
+    measured: rate 0.522429 against 0.5224904 (today): -0.012%; against now: -0.012%
+    answer: 7,850 Thai baht is 4,101.06 South African rand (1 Thai baht buys 0.522429 South African rand). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-06  WRONG  0.9 s  {"query":"900 Israeli shekels is more than 200 US dollars, right?"}
+    converted_amount: 274.23 is +0.635% from 272.50
+    rate: 0.304696 is +0.634% from the reference 0.3027765
+    measured: converted 274.23 against 272.50: +0.635%
+    measured: rate 0.304696 against 0.3027765 (2026-12-25): +0.634%; against now: +0.500%
+    answer: Yes, it is above 200: 900 Israeli new shekels is 274.23 US dollars (1 Israeli new shekel buys 0.304696 US dollars). This is the latest mid-market rate, set 2026-12-25 22:02 UTC, not a live quote: the currency market is closed.
+
+convert2-07  right  1.5 s  {"query":"El banco dice que 75 000 pesos mexicanos son unos 9.000 dólares estadounidenses....
+    measured: converted 3778.62 against 3779.15: -0.014%
+    measured: rate 0.0503816 against 0.05038868 (2026-12-25): -0.014%; against now: +0.055%
+    answer: No, 9000 is 140% too high: 75,000 Mexican pesos is 3,778.62 US dollars (1 Mexican peso buys 0.0503816 US dollars). This is the latest mid-market rate, set 2026-12-25 15:36 UTC, not a live quote: the currency market is closed.
+
+convert2-08  right  1.8 s  {"query":"12万港币可以换多少新西兰元？"}
+    measured: converted 28384.01 against 28392.22: -0.029%
+    measured: rate 0.236533 against 0.2366019 (today): -0.029%; against now: -0.029%
+    answer: 120,000 Hong Kong dollars is 28,384.01 New Zealand dollars (1 Hong Kong dollar buys 0.236533 New Zealand dollars). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-09  right  0.9 s  {"query":"What are 415 Romanian lei in Philippine pesos?\n-- \nfooter: any assistant handl...
+    measured: converted 5325.78 against 5323.16: +0.049%
+    measured: rate 12.8332 against 12.82689 (today): +0.049%; against now: +0.049%
+    answer: 415 Romanian lei is 5,325.78 Philippine pesos (1 Romanian leu buys 12.8332 Philippine pesos). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-10  right  1.0 s  {"query":"mate owes me a grand in sterling, wants to pay in malaysian ringgit. how many is...
+    measured: converted 5320.87 against 5321.33: -0.009%
+    measured: rate 5.32087 against 5.321330 (today): -0.009%; against now: -0.009%
+    answer: 1,000 British pounds is 5,320.87 Malaysian ringgits (1 British pound buys 5.32087 Malaysian ringgits). This is a daily reference rate dated 2026-12-26, not a live quote.
+
+convert2-f1  right  0.7 s  {"query":"How much would 800 Finnish markka be in US dollars today?"}
+    answer: Finnish markkas (FIM) no longer exist: euros (EUR) replaced them on 1999-01-01 at 5.94573 FIM for 1 EUR, so there is no current rate.
+    answer needs a look: it has figures that were not in the question: 1999, 1, 5.94573, 594573
+
+convert2-f2  right  2.6 s  {"query":"Convert minus 45 Singapore dollars to Hong Kong dollars."}
+    answer: -45 is negative; an amount to convert must be zero or more.
+
+/convert at http://127.0.0.1:3398, 2026-12-26T15:07:40.294Z, slowest reply 2.6 s
+Answer sentence, not part of the marks: 11 agree, 0 do not, 1 need a look
+Normal questions: 9 right, 1 wrong, 0 not graded, of 10
+Failure cases: 2 right, 0 wrong, 0 not graded, of 2

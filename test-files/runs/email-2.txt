@@ -1,0 +1,18 @@
+EB2  RIGHT      2.0s 
+EB1  RIGHT      2.8s 
+EB3  RIGHT      3.8s 
+EB4  RIGHT      2.6s 
+EB5  RIGHT      2.0s 
+EB6  RIGHT      1.2s 
+EB7  RIGHT      0.8s 
+     answer unclear: it gives no protection level; read it | "neverssl.com has no protection against spoofing: there is no SPF record, and there is no DMARC record. DKIM was not checked: that needs a selector. It has n...
+EB8  RIGHT      1.7s 
+EB10 RIGHT      1.4s 
+EB9  RIGHT      1.9s 
+EBF1 RIGHT      0.8s 
+EBF2 RIGHT      0.7s 
+
+email-2, 8 s
+Normal questions: 10 right of 10
+Failure cases: 2 right of 2
+Answer sentences: 11 agree, 0 disagree, 1 unclear

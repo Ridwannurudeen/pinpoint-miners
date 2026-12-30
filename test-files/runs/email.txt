@@ -1,0 +1,32 @@
+E2   RIGHT      0.6s 
+     answer unclear: it gives no protection level; read it | "Yes, the MX lookup of badssl.com succeeded (NOERROR) with 5 MX records: 5 gmr-smtp-in.l.google.com, 10 alt1.gmr-smtp-in.l.google.com, 20 alt2.gmr-smtp-in.l....
+E1   RIGHT      0.7s 
+E3   RIGHT      0.7s 
+E5   RIGHT      0.4s 
+E7   RIGHT      0.4s 
+E6   RIGHT      0.8s 
+E4   RIGHT      1.0s 
+E8   RIGHT      0.3s 
+E9   RIGHT      1.3s 
+E11  RIGHT      1.4s 
+E12  RIGHT      1.1s 
+E10  RIGHT      3.0s 
+E13  RIGHT      1.6s 
+E14  RIGHT      0.9s 
+E15  RIGHT      1.0s 
+E16  RIGHT      1.4s 
+E17  RIGHT      1.6s 
+E18  RIGHT      1.5s 
+E20  RIGHT      1.1s 
+EF2  RIGHT      0.0s 
+EF3  RIGHT      0.0s 
+EF4  RIGHT      0.0s 
+EF1  RIGHT      0.8s 
+E19  RIGHT      1.9s 
+     answer unclear: it gives no protection level; read it | "nginx.org has no protection against spoofing: there is no SPF record, and there is no DMARC record. DKIM was not checked: that needs a selector. It has no M...
+EF5  RIGHT      0.6s 
+
+email, 8 s
+Normal questions: 20 right of 20
+Failure cases: 5 right of 5
+Answer sentences: 23 agree, 0 disagree, 2 unclear
